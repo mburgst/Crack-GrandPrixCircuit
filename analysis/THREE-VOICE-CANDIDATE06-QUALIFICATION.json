@@ -1,0 +1,102 @@
+{
+  "status": "qualified_with_limits",
+  "audio_patch_version": "v3",
+  "media": [
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-Universal-candidate06.d81",
+      "sha256": "9d7397be5d75dc558a3a31e17f24abbbc4b481134c08e653cf1910fed7c77e5d"
+    },
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-PAL-8580-3voice-candidate06.d64",
+      "sha256": "73d417a2396e1f5447fe362f58b1af61923c6edce17eecb2ded28331a3abe5c7"
+    },
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-8580-3voice-candidate06.d64",
+      "sha256": "3b59c7fa95a4944b64c09390cc5190663330ecf89292303121f4e2c4b23b2e88"
+    }
+  ],
+  "all_three_original_musical_parts_retained": true,
+  "all_original_score_and_sample_data_retained": true,
+  "changed_regional_resources": {
+    "pal": [
+      "CM",
+      "TI"
+    ],
+    "ntsc": [
+      "CM",
+      "TI"
+    ]
+  },
+  "changed_universal_transport_names_hex": [
+    "424f4f54",
+    "434d",
+    "5442",
+    "c34d",
+    "d442"
+  ],
+  "candidate05_unchanged": true,
+  "native_proofs": [
+    {
+      "path": "analysis/native/threevoice-pal-regional-06-v3-02/report.json",
+      "sha256": "28cc977cd2c4b0700d0d810672c5c16d0405e13b69956041e07dda295ce15125",
+      "status": "passed-native-first-track-return"
+    },
+    {
+      "path": "analysis/native/threevoice06-v3-universal-pal-original-01/report.json",
+      "sha256": "3d2ee9e8bfe3b48d10ecee682f60bc302eab47815c08c21a7862d9da964612b8",
+      "status": "pass"
+    },
+    {
+      "path": "analysis/native/threevoice-pal-universal-enhanced-v3-01/report.json",
+      "sha256": "5bee703adafd9f695766898a5596bbba21c448907c35db73d210c5bf083e3578",
+      "status": "pass"
+    },
+    {
+      "path": "analysis/native/loader-threevoice06-v3-universal-pal-01/report.json",
+      "sha256": "c42df72390fc60c11a8ee6f119976e5752328ed76d5dde72c066ae826306a344",
+      "status": "pass",
+      "exact_load_cases": 44
+    },
+    {
+      "path": "analysis/native/threevoice-ntsc-regional-06-v3-02/report.json",
+      "sha256": "290b10ba7fdc7fb4b19c2553fb12882a5a28462241f88eb5bf161a030fe339ef",
+      "status": "passed-native-first-track-return"
+    },
+    {
+      "path": "analysis/native/threevoice06-v3-universal-ntsc-original-01/report.json",
+      "sha256": "02854f038b03778df7b5e54f508b95f0ee5c4b54243c3a75ca5ddc461cd1dc54",
+      "status": "pass"
+    },
+    {
+      "path": "analysis/native/threevoice-ntsc-universal-enhanced-v3-01/report.json",
+      "sha256": "eed171ef82665e72510591ec127f8f52001fe104c24d1ee07ac684a75d650f64",
+      "status": "pass"
+    },
+    {
+      "path": "analysis/native/loader-threevoice06-v3-universal-ntsc-01/report.json",
+      "sha256": "754050ef8d9c78e09670218ad97f5ce7ff1253d836cc22688b034cba404a7f51",
+      "status": "pass",
+      "exact_load_cases": 44
+    }
+  ],
+  "audio_evidence": "analysis/three-voice-score/v3-qualified-evidence.json",
+  "helper_abi_cases": 46336,
+  "nmi_interleavings": 516,
+  "score_register_ticks": 18000,
+  "byte_identical_rebuild": {
+    "d81": true,
+    "pal": true,
+    "ntsc": true
+  },
+  "limits": [
+    "8580 reSID native component captures; no physicalSID certification.",
+    "Pulse phase/PWM sidebands and nonlinear mixer balance change; not bit-identical or proven perceptually transparent.",
+    "PW0->FFF adds1/4096-duty AC during originally AC-silent pulsePW0; existing frequency/gate/ADSR remain original.",
+    "Digi boost depends on original voice envelope/waveform; idle title intro gains approximately1x.",
+    "Known off-note sine marker measures score-dependent D418 response, not an isolated original-percussion gain.",
+    "Large gain ratios can reflect near-cancellation in original marker; inspect absolute amplitudes.",
+    "Native first-track and menu-return proof, not complete championship testing.",
+    "Score saver/loader unchanged from candidate05; earlier saver qualification carried forward by identical code and filename contracts.",
+    "No physical C64/SID or SD2IEC qualification."
+  ]
+}

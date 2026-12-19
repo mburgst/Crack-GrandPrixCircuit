@@ -1,0 +1,214 @@
+{
+  "source": "https://svn.code.sf.net/p/acme-crossass/code-0/!svn/bc/476/trunk",
+  "revision": 476,
+  "files": [
+    {
+      "path": "COPYING",
+      "sha256": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa"
+    },
+    {
+      "path": "src/_amiga.c",
+      "sha256": "1925f874d1125d90635ba54532ed464ff55b79b809f511a848c0f43ccb3deea1"
+    },
+    {
+      "path": "src/_amiga.h",
+      "sha256": "3db80a56e33ce7a5bd6ee7361a1c7558c645b154ee21bd384103a1fdc95786be"
+    },
+    {
+      "path": "src/_dos.c",
+      "sha256": "644de0e7dbab8ab2283728ce64006333c90fcd09c3428226a3965fcbe4cbb476"
+    },
+    {
+      "path": "src/_dos.h",
+      "sha256": "6148cbc5e7f5a0452dfa64bb997d510e56f875bda46dd70dfc26064c34a48df9"
+    },
+    {
+      "path": "src/_riscos.c",
+      "sha256": "d13bcb0bfd74fdf60ae8d3d3de28a42636eb2f1485a80b09967c37fe801c9e7a"
+    },
+    {
+      "path": "src/_riscos.h",
+      "sha256": "c789f57a0e8fc78a33fab632e9a124b794dd6b9cdc26c1860ac2f83c92094afc"
+    },
+    {
+      "path": "src/_std.c",
+      "sha256": "8002895b4364247827a7172eb836461df7e043758d95a7bcd4e09631841e5f69"
+    },
+    {
+      "path": "src/_std.h",
+      "sha256": "6bcb78a0d008dedf69cfe8c09ed655c4429bfe7478d2c5752aebc4c910df93b6"
+    },
+    {
+      "path": "src/acme.c",
+      "sha256": "12752739b22323bb7d004fb63dc51079b8160d8dab51388d6304a31556e97673"
+    },
+    {
+      "path": "src/acme.h",
+      "sha256": "36a1cdca6b8b1efa5d1b5947a2dcc958155f7e7525bb6595b58cbd3c478dbdcb"
+    },
+    {
+      "path": "src/alu.c",
+      "sha256": "b181b7bcb09af1d049e918c04ae9ad3aa68b0a9c95731a78eff2dfc2bf53b3a4"
+    },
+    {
+      "path": "src/alu.h",
+      "sha256": "6738a8f73783a1bf46fedc9340b66d6ab3d38e4c1e484b5589edb82a2971ad4e"
+    },
+    {
+      "path": "src/build_macos.sh",
+      "sha256": "f0f47d272658d7e1657fc34c73fec848d815f230d495cb4e3665499e3a0305e1"
+    },
+    {
+      "path": "src/cliargs.c",
+      "sha256": "6b66d15bc98e1477e12e4772f1f6b06d417cf72209244c4a41bcb2282e5de527"
+    },
+    {
+      "path": "src/cliargs.h",
+      "sha256": "6987f248596a5429b0fbe6d3eb5dfdf8cdbbc295c76650a03533ce9395f1c360"
+    },
+    {
+      "path": "src/config.h",
+      "sha256": "ff8571c885e83b56e0d5bf8092a026de1e8234e46a09684c9c13eace0c8f6cad"
+    },
+    {
+      "path": "src/cpu.c",
+      "sha256": "0f3d7f5a74e00b065e49d71d26ec868d9022b898045dae7b4fd02929a3db071a"
+    },
+    {
+      "path": "src/cpu.h",
+      "sha256": "737855847afbdc364e33aa5ff9e4112c0020024c8a8461aaac98ce16b2490edb"
+    },
+    {
+      "path": "src/dynabuf.c",
+      "sha256": "b1ca9a605ac74fb87b6956e65a40e0138fc41242877aac034f951851c49a7fa3"
+    },
+    {
+      "path": "src/dynabuf.h",
+      "sha256": "720ef14465b05c2c24d826f2348d8eb512a32a5be5b15e3869c9715761f629a9"
+    },
+    {
+      "path": "src/encoding.c",
+      "sha256": "9f33c101dc701801758881052883f9259b27dfaa71ad53b4ddd0867beffd5965"
+    },
+    {
+      "path": "src/encoding.h",
+      "sha256": "b160287bfb27f32dcae57a14f50495e5d0dcfb5e19971ddb4bfdfec6a5544dcf"
+    },
+    {
+      "path": "src/flow.c",
+      "sha256": "f11e566c2fd1125659d866dc3723461a72cd3a7b9206a7dab33b11f079d91cb7"
+    },
+    {
+      "path": "src/flow.h",
+      "sha256": "d01fbdf31bfaf4d163d3439c7e256fd11d21a9de07c2d3e8e3f28ef114f65508"
+    },
+    {
+      "path": "src/global.c",
+      "sha256": "4f177d48c1413c6a51fab143b47d33cc5bfd8690603a647c688ca537832579a0"
+    },
+    {
+      "path": "src/global.h",
+      "sha256": "2ae9ba742ff5f7a8170a903555261096854af629b215391d4e2184b0bd60ac3d"
+    },
+    {
+      "path": "src/input.c",
+      "sha256": "8b0029128761ae9da453808b2e4831eb64845e693c47c1dd9708bd48dd2dbbd8"
+    },
+    {
+      "path": "src/input.h",
+      "sha256": "6c4a0b184481204d02ba64846371e70d5eac191bd2a62808b92bc094184fb68c"
+    },
+    {
+      "path": "src/macro.c",
+      "sha256": "f26f807d23f609d6cf99ba270a6b2f97a1496c4ce3ad619938deabc2630a0c50"
+    },
+    {
+      "path": "src/macro.h",
+      "sha256": "9e826b8bf938c7c030e368b639824d207ea5de703c7e9c6f1ecc6993515b8745"
+    },
+    {
+      "path": "src/Makefile",
+      "sha256": "6272c06e01377340e42032d6ba5bbf85eaed6b17a6ff4da8b9783d1e0671a7ec"
+    },
+    {
+      "path": "src/Makefile.dos",
+      "sha256": "5fc2cf2ba126fb1c85935c9497a04cf33f32b72460ad822521a4e4659bfce43a"
+    },
+    {
+      "path": "src/Makefile.mingw",
+      "sha256": "475f7bde5b569df7542c30c697b9a8a90835430c115818637a3c65872737b019"
+    },
+    {
+      "path": "src/Makefile.riscos",
+      "sha256": "c16b2c7a6bab848b90bb89dd3ef81391b56835a32d170cc5a45900b99fcc80bd"
+    },
+    {
+      "path": "src/mnemo.c",
+      "sha256": "b373751a54f27ba34b51f78f6237782a5aa7893287c80b692ce8a3b6a2ffed82"
+    },
+    {
+      "path": "src/mnemo.h",
+      "sha256": "0c7d3b5b07eda5ed36439ff89e15a901b2a86d2ba73062978baedab98dace9b3"
+    },
+    {
+      "path": "src/output.c",
+      "sha256": "80e76c7ff78237c84b79f25817bbbf0b2f585349d195f4028a633b5ca32cb49c"
+    },
+    {
+      "path": "src/output.h",
+      "sha256": "b75eebfe0aae5aab00f5394db82a9d9363ad2e4e9370f856a0f7f4fe29760b9f"
+    },
+    {
+      "path": "src/platform.c",
+      "sha256": "d646027a7a45919be39f75d8bfa33246696b74c3a69e3c5ae1058d1e368211cb"
+    },
+    {
+      "path": "src/platform.h",
+      "sha256": "fc46eb7af28e5979279bb0d014ab20c0bb25384ff144750c246b08daa043da84"
+    },
+    {
+      "path": "src/pseudoopcodes.c",
+      "sha256": "807d03d164277df28c6254d12d2b77dbcfea8dd25cb2352ca6c898dabd753957"
+    },
+    {
+      "path": "src/pseudoopcodes.h",
+      "sha256": "1a09f2660fe0c42b2edf770a1c20a493738827ac72749c0fdef166cba696aab9"
+    },
+    {
+      "path": "src/section.c",
+      "sha256": "22f69fbac9cc35691ecdf38c728c2b4a18f570fcc956d9f2f34bf0a505201a5e"
+    },
+    {
+      "path": "src/section.h",
+      "sha256": "8d7cc066764db9aab85153897990c1f0eff1bfa24ffa994dfdc0ea598d72e574"
+    },
+    {
+      "path": "src/symbol.c",
+      "sha256": "f34a6ed0d4098c9b847e886e8246cefdd65c620b29589e31000c2fd5057aa360"
+    },
+    {
+      "path": "src/symbol.h",
+      "sha256": "b80b081b9dee8647424d486ca19433c6ec4bf937f6adf6e64ffe844180374cf3"
+    },
+    {
+      "path": "src/tree.c",
+      "sha256": "8bfa59f31cf480b9046d236edfea4e3985796776ad28ffee7d29f4b91e0676f0"
+    },
+    {
+      "path": "src/tree.h",
+      "sha256": "ce97cc9a35d8fba601959c3e8f928bc4b609191e8c94b256a64c4cdc0440ea20"
+    },
+    {
+      "path": "src/typesystem.c",
+      "sha256": "73aea2ef504f5249539b34313085462668772fca3a64e9da970061b980dadd59"
+    },
+    {
+      "path": "src/typesystem.h",
+      "sha256": "4f56bb5e84606ab006a1ba7f063126c853464e6c0f719bf08fcc6901df11459c"
+    },
+    {
+      "path": "src/version.h",
+      "sha256": "1ede734b49be6593df5dca76e9bc9f443aef55e288604cbd775d753a2886a4f9"
+    }
+  ]
+}

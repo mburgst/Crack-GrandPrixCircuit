@@ -1,0 +1,82 @@
+{
+  "retrieved_date": "2026-10-28",
+  "source_collection": "https://archive.org/details/C64_Preservation_Project_10th_Anniversary_Collection",
+  "status": "collection-original-labelled-captures-acquired",
+  "media_count": {
+    "g64": 4,
+    "nbz": 4,
+    "zip_containers": 4,
+    "flux": 0
+  },
+  "verified_tag_meaning": "The collection description defines ! as verified; this is source-collection status, not new physical-media certification.",
+  "independence": "G64/NBZ pairs are two formats of same source. ! versus alt does not itself prove independent retail disks.",
+  "preservation64_identity_match": false,
+  "preservation64_media_access": "401 Unauthorized for all four G64 and all four flux URLs; metadata only retained.",
+  "no_foreign_crack_inputs": true,
+  "files": [
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(!).zip",
+      "bytes": 166957,
+      "sha256": "cdd8abbf1654e88c0dfc5ba7fe95163a7978527802c9288043ea447bda1b61dd"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(!).g64",
+      "bytes": 286164,
+      "sha256": "d8571f8c1698198879bf8e335b8a3661bf8bc84ac989e2889c0390aa4804a2fd",
+      "sha1": "cb3d28eb613c49c3abac52382dea2fca02e2dc47"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(alt).zip",
+      "bytes": 162502,
+      "sha256": "dbc899099fd2c1592b30cae2c4d99ef34b5c4bca071aeb3c2741fa17642f0088"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(alt).g64",
+      "bytes": 286164,
+      "sha256": "4c56329cca72c588f4fb23da064ea3fcf93dc8c9dba5682d89ee3e63d69a82a1",
+      "sha1": "1b7466835bcb1afaa7b24acdaf4e140d1e1f080c"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(!).zip",
+      "bytes": 161153,
+      "sha256": "2a81a3514fbee50c9b3aa45377368b9c8020c8c27cc1489ff2b8f68dbf2b8a22"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(!).g64",
+      "bytes": 286164,
+      "sha256": "cafbdca53ec4738f2a1a6a1d3f41dd0ebd7b8163459bb064c3a25e4f43047356",
+      "sha1": "606357faa1c823aaaf5b904f0ab16211b92bb8c2"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(alt).zip",
+      "bytes": 162544,
+      "sha256": "2977e80f67d34e2f4ac3601990156b8238f9120a7791162aad059e4cab384e74"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(alt).g64",
+      "bytes": 286164,
+      "sha256": "d8c77ac168595b205812a28dacc9046900d969e8106d6de2c6ebd8309cc0d02e",
+      "sha1": "94573ff86ada1d3ad9369ffebdddac7233e24871"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(!).nbz",
+      "bytes": 233942,
+      "sha256": "e2035da7ece4b0298895236a11b00a00ce48528d6c7dff29288cf44f8ede9a06"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(alt).nbz",
+      "bytes": 190130,
+      "sha256": "e295f172cc4b7d5384cc1c0948fbc421a42279fb2a9a65af372b4b1e46051c8d"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(!).nbz",
+      "bytes": 184229,
+      "sha256": "9f03fc69af88299c5c898d8a1741001b0c4f572030b6ddb773221cfe67100c6e"
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(alt).nbz",
+      "bytes": 226935,
+      "sha256": "e05be756b4952eb299e5d5781ab4ab43deef0b5f38c48f4c6a0aa154b0b9b3e3"
+    }
+  ]
+}

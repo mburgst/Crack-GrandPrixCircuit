@@ -1,0 +1,81 @@
+{
+  "status": "pass",
+  "extraction_root": "C:\\C64\\Source\\Crack_Grand_Prix_Circuit\\analysis\\Three Voice Package QA With Spaces\\GrandPrixCircuit-ThreeVoice-TestPack",
+  "hash_verified_files": 18,
+  "files": [
+    {
+      "path": "audio/clip-provenance.json",
+      "exact": true
+    },
+    {
+      "path": "audio/enhanced-8580-three-voices.wav",
+      "exact": true
+    },
+    {
+      "path": "audio/original-8580.wav",
+      "exact": true
+    },
+    {
+      "path": "evidence/audio-method.txt",
+      "exact": true
+    },
+    {
+      "path": "evidence/audio-summary.json",
+      "exact": true
+    },
+    {
+      "path": "evidence/build-report.json",
+      "exact": true
+    },
+    {
+      "path": "evidence/helper-abi.json",
+      "exact": true
+    },
+    {
+      "path": "evidence/helper-nmi-interleaving.json",
+      "exact": true
+    },
+    {
+      "path": "evidence/pulse-helper-peer-review.txt",
+      "exact": true
+    },
+    {
+      "path": "evidence/qualification.json",
+      "exact": true
+    },
+    {
+      "path": "evidence/register-comparison.json",
+      "exact": true
+    },
+    {
+      "path": "evidence/reproducibility.json",
+      "exact": true
+    },
+    {
+      "path": "images/GrandPrixCircuit-Krill-Dali-NTSC-8580-3voice-candidate06.d64",
+      "exact": true
+    },
+    {
+      "path": "images/GrandPrixCircuit-Krill-Dali-PAL-8580-3voice-candidate06.d64",
+      "exact": true
+    },
+    {
+      "path": "images/GrandPrixCircuit-Krill-Dali-Universal-candidate06.d81",
+      "exact": true
+    },
+    {
+      "path": "README.txt",
+      "exact": true
+    },
+    {
+      "path": "VERIFY.cmd",
+      "exact": true
+    },
+    {
+      "path": "verify.ps1",
+      "exact": true
+    }
+  ],
+  "powershell_VERIFY_result": "All packaged files pass",
+  "package_rebuild_sha256": "7aa93d7943364a7c141c0a6120720bb37dddd3b52f6ce49bb6b3b7b5433627de"
+}

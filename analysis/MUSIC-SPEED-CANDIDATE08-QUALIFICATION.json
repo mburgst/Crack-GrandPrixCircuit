@@ -1,0 +1,485 @@
+{
+  "status": "qualified_with_limits",
+  "intro_only": true,
+  "media": {
+    "pal": {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-PAL-music-choice-candidate08.d64",
+      "sha256": "8fe843fb476a2cb97eac67728702f5a119770b30f7dbce5f3ab05d895db4d4f9"
+    },
+    "universal": {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-Universal-music-choice-candidate08.d81",
+      "sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb"
+    },
+    "ntsc": {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-original-candidate08.d64",
+      "sha256": "7542016a0ee46b354629857bb4526f3a028298f5ada2313cb0893cb498521847"
+    }
+  },
+  "default_pal_choice": "original-pal",
+  "ntsc_machine": "original-ntsc-without-question",
+  "menu_and_podium": "Original PAL timing and pitch restored",
+  "all_three_sid_parts_and_original_samples_retained": true,
+  "withdrawn_8580_changes_present": false,
+  "original_base_payloads_checked": 82,
+  "preserved_prior_artifacts": true,
+  "native": {
+    "status": "pass",
+    "scope": "PAL-only intro speed/pitch selection; later music stays original.",
+    "media": {
+      "pal": {
+        "path": "dist\\GrandPrixCircuit-Krill-Dali-PAL-music-choice-candidate08.d64",
+        "sha256": "8fe843fb476a2cb97eac67728702f5a119770b30f7dbce5f3ab05d895db4d4f9"
+      },
+      "universal": {
+        "path": "dist\\GrandPrixCircuit-Krill-Dali-Universal-music-choice-candidate08.d81",
+        "sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb"
+      },
+      "ntsc": {
+        "path": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-original-candidate08.d64",
+        "sha256": "7542016a0ee46b354629857bb4526f3a028298f5ada2313cb0893cb498521847"
+      }
+    },
+    "assets": {
+      "ti_sha256": "4d9617f48938ce9b4f52ba904e3b9841bd438955d54c3a325567f38299c03527",
+      "cm_sha256": "52ad99670978c85887e570f93cdea8791b80c1eba0b4ea60f16c1ee54952a878",
+      "helper_sha256": "fa636552e75e4a264b81d5158ebd960dc08dd8344de9f53be28d7c038eaaada5"
+    },
+    "cases": [
+      {
+        "kind": "boot",
+        "name": "final-boot-regional-pal-pal",
+        "report": "analysis\\music-speed-validation\\final-boot-regional-pal-pal\\report.json",
+        "report_sha256": "ccb35e540813c7e7d2fd53294f9309874f0d84c6a06a9e4941b6b446a0eab092",
+        "transport": "regional",
+        "choice": "pal",
+        "status": "pass",
+        "image_sha256": "8fe843fb476a2cb97eac67728702f5a119770b30f7dbce5f3ab05d895db4d4f9",
+        "region": "pal",
+        "intro_speed": "pal",
+        "pal_prompt_hits": 2193
+      },
+      {
+        "kind": "boot",
+        "name": "final-boot-regional-pal-ntsc",
+        "report": "analysis\\music-speed-validation\\final-boot-regional-pal-ntsc\\report.json",
+        "report_sha256": "a504ae6252ca6e225e70b942dca039bf806a2b9ee29031428e56b7712c1a3735",
+        "transport": "regional",
+        "choice": "ntsc",
+        "status": "pass",
+        "image_sha256": "8fe843fb476a2cb97eac67728702f5a119770b30f7dbce5f3ab05d895db4d4f9",
+        "region": "pal",
+        "intro_speed": "ntsc",
+        "pal_prompt_hits": 2186
+      },
+      {
+        "kind": "boot",
+        "name": "final-boot-universal-pal-pal",
+        "report": "analysis\\music-speed-validation\\final-boot-universal-pal-pal\\report.json",
+        "report_sha256": "337f394ab5ad2d25bc4023e349fbf6c78be40f3d9fd75fd8dda34fa2b276e6c9",
+        "transport": "universal",
+        "choice": "pal",
+        "status": "pass",
+        "image_sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb",
+        "region": "pal",
+        "intro_speed": "pal",
+        "pal_prompt_hits": 2186
+      },
+      {
+        "kind": "gameplay",
+        "name": "final-gameplay-universal-pal-ntsc-02",
+        "report": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\report.json",
+        "report_sha256": "bf241acdba4e3b973aec0b33214c7c9f101658db78ba7c96fdf65015ce927790",
+        "transport": "universal",
+        "choice": "ntsc",
+        "status": "pass",
+        "image_sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb",
+        "region": "pal",
+        "intro_speed": "ntsc",
+        "pal_prompt_hits": 2186
+      },
+      {
+        "kind": "boot",
+        "name": "final-boot-universal-ntsc",
+        "report": "analysis\\music-speed-validation\\final-boot-universal-ntsc\\report.json",
+        "report_sha256": "5bf303c92dc874d33e034984986f2b385c75ede31c481dccf91be30e414285bf",
+        "transport": "universal",
+        "choice": "ntsc",
+        "status": "pass",
+        "image_sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb",
+        "region": "ntsc",
+        "intro_speed": "ntsc",
+        "pal_prompt_hits": 0
+      },
+      {
+        "kind": "component",
+        "region": "pal",
+        "transport": "component",
+        "choice": "pal",
+        "report": "analysis\\music-speed-validation\\final-component-pal-original\\report.json",
+        "report_sha256": "3ffa80d7b53cb703e682d4c723bb17cd3b7c4ff768e08b26584f0e7adaf67c4d",
+        "status": "pass"
+      },
+      {
+        "kind": "component",
+        "region": "ntsc",
+        "transport": "component",
+        "choice": "ntsc",
+        "report": "analysis\\music-speed-validation\\final-component-ntsc-original\\report.json",
+        "report_sha256": "d5a9dbe79fd725cbacf23512f04bdcf74df25ffac1f1e13bf279074845585590",
+        "status": "pass"
+      },
+      {
+        "kind": "component",
+        "region": "pal",
+        "transport": "component",
+        "choice": "ntsc",
+        "report": "analysis\\music-speed-validation\\final-component-pal-ntsc-intro\\report.json",
+        "report_sha256": "563572015973957552b2d0589ae50054efd5cacd55b1d3b4e369c5c3e68c2961",
+        "status": "pass"
+      }
+    ],
+    "intro_only_restore_passed": true,
+    "ntsc_prompt_bypassed": true,
+    "images": {
+      "pal": {
+        "path": "dist\\GrandPrixCircuit-Krill-Dali-PAL-music-choice-candidate08.d64",
+        "sha256": "8fe843fb476a2cb97eac67728702f5a119770b30f7dbce5f3ab05d895db4d4f9"
+      },
+      "ntsc": {
+        "path": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-original-candidate08.d64",
+        "sha256": "7542016a0ee46b354629857bb4526f3a028298f5ada2313cb0893cb498521847"
+      },
+      "universal": {
+        "path": "dist\\GrandPrixCircuit-Krill-Dali-Universal-music-choice-candidate08.d81",
+        "sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb"
+      }
+    },
+    "patched_pal_ti_sha256": "4d9617f48938ce9b4f52ba904e3b9841bd438955d54c3a325567f38299c03527",
+    "patched_pal_cm_sha256": "52ad99670978c85887e570f93cdea8791b80c1eba0b4ea60f16c1ee54952a878",
+    "native_boot_cases": [
+      {
+        "kind": "boot",
+        "name": "final-boot-regional-pal-pal",
+        "report": "analysis\\music-speed-validation\\final-boot-regional-pal-pal\\report.json",
+        "report_sha256": "ccb35e540813c7e7d2fd53294f9309874f0d84c6a06a9e4941b6b446a0eab092",
+        "transport": "regional",
+        "choice": "pal",
+        "status": "pass",
+        "image_sha256": "8fe843fb476a2cb97eac67728702f5a119770b30f7dbce5f3ab05d895db4d4f9",
+        "region": "pal",
+        "intro_speed": "pal",
+        "pal_prompt_hits": 2193
+      },
+      {
+        "kind": "boot",
+        "name": "final-boot-regional-pal-ntsc",
+        "report": "analysis\\music-speed-validation\\final-boot-regional-pal-ntsc\\report.json",
+        "report_sha256": "a504ae6252ca6e225e70b942dca039bf806a2b9ee29031428e56b7712c1a3735",
+        "transport": "regional",
+        "choice": "ntsc",
+        "status": "pass",
+        "image_sha256": "8fe843fb476a2cb97eac67728702f5a119770b30f7dbce5f3ab05d895db4d4f9",
+        "region": "pal",
+        "intro_speed": "ntsc",
+        "pal_prompt_hits": 2186
+      },
+      {
+        "kind": "boot",
+        "name": "final-boot-universal-pal-pal",
+        "report": "analysis\\music-speed-validation\\final-boot-universal-pal-pal\\report.json",
+        "report_sha256": "337f394ab5ad2d25bc4023e349fbf6c78be40f3d9fd75fd8dda34fa2b276e6c9",
+        "transport": "universal",
+        "choice": "pal",
+        "status": "pass",
+        "image_sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb",
+        "region": "pal",
+        "intro_speed": "pal",
+        "pal_prompt_hits": 2186
+      },
+      {
+        "kind": "gameplay",
+        "name": "final-gameplay-universal-pal-ntsc-02",
+        "report": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\report.json",
+        "report_sha256": "bf241acdba4e3b973aec0b33214c7c9f101658db78ba7c96fdf65015ce927790",
+        "transport": "universal",
+        "choice": "ntsc",
+        "status": "pass",
+        "image_sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb",
+        "region": "pal",
+        "intro_speed": "ntsc",
+        "pal_prompt_hits": 2186
+      },
+      {
+        "kind": "boot",
+        "name": "final-boot-universal-ntsc",
+        "report": "analysis\\music-speed-validation\\final-boot-universal-ntsc\\report.json",
+        "report_sha256": "5bf303c92dc874d33e034984986f2b385c75ede31c481dccf91be30e414285bf",
+        "transport": "universal",
+        "choice": "ntsc",
+        "status": "pass",
+        "image_sha256": "1c7e77f154c4e7468f2140b03112faae96faa54db8c4ccd4a8ee741bf2a0fedb",
+        "region": "ntsc",
+        "intro_speed": "ntsc",
+        "pal_prompt_hits": 0
+      }
+    ],
+    "native_component_cases": [
+      {
+        "name": "final-component-pal-original",
+        "path": "analysis\\music-speed-validation\\final-component-pal-original\\report.json",
+        "sha256": "3ffa80d7b53cb703e682d4c723bb17cd3b7c4ff768e08b26584f0e7adaf67c4d",
+        "status": "pass",
+        "ti_sha256": "070e88680f828c4705205ac50eecc0481241f55b6357fd7d1989c40f41bd6285",
+        "cm_sha256": "e03db5815a1736a57218a17e0a7c1aaf26f1988adf918d951527a6cd8a62e4eb",
+        "measurements": [
+          {
+            "song": "title",
+            "effective_speed": "pal",
+            "music_irq_hz": 58.312823557481565,
+            "sample_low_nibble_cycles": 424.0,
+            "sample_expected_low_nibble_cycles": 424,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "menu",
+            "effective_speed": "pal",
+            "music_irq_hz": 58.30915678292889,
+            "sample_low_nibble_cycles": 850.0,
+            "sample_expected_low_nibble_cycles": 852,
+            "active_sample_intervals": 1
+          },
+          {
+            "song": "title",
+            "effective_speed": "pal",
+            "music_irq_hz": 58.30904894359946,
+            "sample_low_nibble_cycles": 424.0,
+            "sample_expected_low_nibble_cycles": 424,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "tune3",
+            "effective_speed": "pal",
+            "music_irq_hz": 58.31077442073802,
+            "sample_low_nibble_cycles": 473.95,
+            "sample_expected_low_nibble_cycles": 474,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "menu",
+            "effective_speed": "pal",
+            "music_irq_hz": 58.30915678292889,
+            "sample_low_nibble_cycles": 850.0,
+            "sample_expected_low_nibble_cycles": 852,
+            "active_sample_intervals": 1
+          }
+        ]
+      },
+      {
+        "name": "final-component-ntsc-original",
+        "path": "analysis\\music-speed-validation\\final-component-ntsc-original\\report.json",
+        "sha256": "d5a9dbe79fd725cbacf23512f04bdcf74df25ffac1f1e13bf279074845585590",
+        "status": "pass",
+        "ti_sha256": "513d74ba76d065ca024398b20dbda639d0c0646c4722b8310beac684e5336da2",
+        "cm_sha256": "a071630b114fe8b8ec6980333f5e8d07aed7e5eeec74cff0049cbb5b17e63cbf",
+        "measurements": [
+          {
+            "song": "title",
+            "effective_speed": "ntsc",
+            "music_irq_hz": 60.52742448257176,
+            "sample_low_nibble_cycles": 423.7,
+            "sample_expected_low_nibble_cycles": 424,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "menu",
+            "effective_speed": "ntsc",
+            "music_irq_hz": 60.52742448257176,
+            "sample_low_nibble_cycles": 850.0,
+            "sample_expected_low_nibble_cycles": 852,
+            "active_sample_intervals": 1
+          },
+          {
+            "song": "title",
+            "effective_speed": "ntsc",
+            "music_irq_hz": 60.527312540687696,
+            "sample_low_nibble_cycles": 423.9,
+            "sample_expected_low_nibble_cycles": 424,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "tune3",
+            "effective_speed": "ntsc",
+            "music_irq_hz": 60.52350676297949,
+            "sample_low_nibble_cycles": 473.9,
+            "sample_expected_low_nibble_cycles": 474,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "menu",
+            "effective_speed": "ntsc",
+            "music_irq_hz": 60.52742448257176,
+            "sample_low_nibble_cycles": 850.0,
+            "sample_expected_low_nibble_cycles": 852,
+            "active_sample_intervals": 1
+          }
+        ]
+      },
+      {
+        "name": "final-component-pal-ntsc-intro",
+        "path": "analysis\\music-speed-validation\\final-component-pal-ntsc-intro\\report.json",
+        "sha256": "563572015973957552b2d0589ae50054efd5cacd55b1d3b4e369c5c3e68c2961",
+        "status": "pass",
+        "ti_sha256": "4d9617f48938ce9b4f52ba904e3b9841bd438955d54c3a325567f38299c03527",
+        "cm_sha256": "52ad99670978c85887e570f93cdea8791b80c1eba0b4ea60f16c1ee54952a878",
+        "measurements": [
+          {
+            "song": "title",
+            "effective_speed": "ntsc",
+            "music_irq_hz": 60.526470785858955,
+            "sample_low_nibble_cycles": 407.95,
+            "sample_expected_low_nibble_cycles": 408,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "menu",
+            "effective_speed": "pal",
+            "music_irq_hz": 58.308941104668904,
+            "sample_low_nibble_cycles": 850.0,
+            "sample_expected_low_nibble_cycles": 852,
+            "active_sample_intervals": 1
+          },
+          {
+            "song": "title",
+            "effective_speed": "ntsc",
+            "music_irq_hz": 60.526470785858955,
+            "sample_low_nibble_cycles": 407.95,
+            "sample_expected_low_nibble_cycles": 408,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "tune3",
+            "effective_speed": "pal",
+            "music_irq_hz": 58.30915678292889,
+            "sample_low_nibble_cycles": 473.95,
+            "sample_expected_low_nibble_cycles": 474,
+            "active_sample_intervals": 20
+          },
+          {
+            "song": "menu",
+            "effective_speed": "pal",
+            "music_irq_hz": 58.30904894359946,
+            "sample_low_nibble_cycles": 850.0,
+            "sample_expected_low_nibble_cycles": 852,
+            "active_sample_intervals": 1
+          }
+        ]
+      }
+    ],
+    "native_intro_to_menu_original_speed": true,
+    "native_race_reload_to_menu_original_speed": true,
+    "native_ntsc_prompt_bypassed": true,
+    "pal_default_original_payloads_exact": true,
+    "both_pal_transports_both_choices_pass": true,
+    "original_caller_table_copy_preconditions": [
+      {
+        "header": 8539,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "observed_at": "music-init-entry"
+      },
+      {
+        "header": 8539,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "nmi_handler_first_four": "48a50148",
+        "table_copy_safe": true,
+        "observed_at": "helper-entry-1230"
+      },
+      {
+        "header": 10250,
+        "cia2_cra": 0,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "2b0b",
+        "nmi_handler_first_four": "408549e6",
+        "table_copy_safe": true,
+        "observed_at": "helper-entry-1230"
+      },
+      {
+        "header": 8539,
+        "cia2_cra": 0,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "2b0b",
+        "nmi_handler_first_four": "408549e6",
+        "table_copy_safe": true,
+        "observed_at": "helper-entry-1230"
+      },
+      {
+        "header": 10250,
+        "cia2_cra": 0,
+        "cia2_crb": 1,
+        "a1": 0,
+        "vector_fffa": "2b0b",
+        "nmi_handler_first_four": "408549e6",
+        "table_copy_safe": true,
+        "observed_at": "helper-entry-1230",
+        "snapshot": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\helper-entry-4.vsf",
+        "snapshot_sha256": "d073ec9203ef3a5627fc1251179806fa02a012a82bdd4c0670801deba6ebb91f"
+      }
+    ],
+    "limitations": [
+      "VICE execution is not physical C64/SID certification.",
+      "Clock conversion uses nearest representable CIA/SID values, not mathematically exact analog equality.",
+      "Rate measurements use explicit component callers and blank display; gameplay proof uses native loading and input.",
+      "The short first menu sample yields only one active interval; its rate estimate includes up to 2 cycles interrupt-entry jitter.",
+      "TimerB may run on race return; copy is safe only because timerA is off and original NMI handler is bareRTI.",
+      "First-track driving/return only; no complete championship."
+    ]
+  },
+  "native_loader_proofs": [
+    {
+      "report": "analysis/native/loader-speed08-regional-pal-01/report.json",
+      "report_sha256": "1e618b3e3fed3c545b6bb4d2599df2e809b1b5e04965ee7414ae7917c75598ca",
+      "exact_load_cases": 42
+    },
+    {
+      "report": "analysis/native/loader-speed08-regional-ntsc-01/report.json",
+      "report_sha256": "0359ef34ec92c390aa86f6ddb9a8b1bd78615d8704a9949a4ae653e5c4abc424",
+      "exact_load_cases": 42
+    },
+    {
+      "report": "analysis/native/loader-speed08-universal-pal-01/report.json",
+      "report_sha256": "9624d1ecd231d53e6166cb05f14698e1448151f36ed895edbf9cf33a63ced701",
+      "exact_load_cases": 44
+    },
+    {
+      "report": "analysis/native/loader-speed08-universal-ntsc-01/report.json",
+      "report_sha256": "737701b1f734a71b3420b4b280e3d4fad6cf656cfcd71f9bc65a8c96c84e6042",
+      "exact_load_cases": 44
+    },
+    {
+      "report": "analysis/native/loader-speed08-universal-ntsc-machine-01/report.json",
+      "report_sha256": "5809fd0747d66862167442b1f168f602000a6f9cf8395d2a9b4a25489bf01021",
+      "exact_load_cases": 44
+    }
+  ],
+  "helper_abi_cases": 907,
+  "lookup_cases": 4096,
+  "intro_loop_ticks": 4608,
+  "byte_identical_media_rebuild": {
+    "pal": true,
+    "universal": true,
+    "ntsc": true
+  },
+  "timing_manifest": "build/music-speed/ntsc-clock/manifest.json",
+  "limits": [
+    "Nearest-integer CIA/SID values; not bit-identical analog NTSC audio.",
+    "Original instrument modulation is retained; tiny pitch quantization remains.",
+    "VICE evidence; no physical C64/SID or SD2IEC certification."
+  ]
+}

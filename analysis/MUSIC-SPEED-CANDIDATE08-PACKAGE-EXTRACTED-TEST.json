@@ -1,0 +1,7 @@
+{
+  "status": "pass",
+  "archive_sha256": "f23229495699d1519fd97cc4b4c7e6fffe4c75fbb2f1e5d23d81642fdff6e772",
+  "deterministic_package_rebuild": true,
+  "extracted_verified_files": 21,
+  "prior_artifacts_unchanged": 14
+}

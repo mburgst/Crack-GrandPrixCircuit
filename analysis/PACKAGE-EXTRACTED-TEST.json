@@ -1,0 +1,7 @@
+{
+  "status": "pass",
+  "archive": "dist\\GrandPrixCircuit-Krill-Dali-candidate05-TestPack.zip",
+  "extracted_directory": "analysis\\Package QA With Spaces",
+  "standalone_pack_verifier": true,
+  "spaced_path": true
+}

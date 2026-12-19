@@ -1,0 +1,139 @@
+{
+  "status": "source and media audit passed",
+  "sources": [
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(!).zip",
+      "sha256": "cdd8abbf1654e88c0dfc5ba7fe95163a7978527802c9288043ea447bda1b61dd",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(!).g64",
+      "sha256": "d8571f8c1698198879bf8e335b8a3661bf8bc84ac989e2889c0390aa4804a2fd",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(alt).zip",
+      "sha256": "dbc899099fd2c1592b30cae2c4d99ef34b5c4bca071aeb3c2741fa17642f0088",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(alt).g64",
+      "sha256": "4c56329cca72c588f4fb23da064ea3fcf93dc8c9dba5682d89ee3e63d69a82a1",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(!).zip",
+      "sha256": "2a81a3514fbee50c9b3aa45377368b9c8020c8c27cc1489ff2b8f68dbf2b8a22",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(!).g64",
+      "sha256": "cafbdca53ec4738f2a1a6a1d3f41dd0ebd7b8163459bb064c3a25e4f43047356",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(alt).zip",
+      "sha256": "2977e80f67d34e2f4ac3601990156b8238f9120a7791162aad059e4cab384e74",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(alt).g64",
+      "sha256": "d8c77ac168595b205812a28dacc9046900d969e8106d6de2c6ebd8309cc0d02e",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(!).nbz",
+      "sha256": "e2035da7ece4b0298895236a11b00a00ce48528d6c7dff29288cf44f8ede9a06",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(alt).nbz",
+      "sha256": "e295f172cc4b7d5384cc1c0948fbc421a42279fb2a9a65af372b4b1e46051c8d",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(!).nbz",
+      "sha256": "9f03fc69af88299c5c898d8a1741001b0c4f572030b6ddb773221cfe67100c6e",
+      "unchanged": true
+    },
+    {
+      "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(alt).nbz",
+      "sha256": "e05be756b4952eb299e5d5781ab4ab43deef0b5f38c48f4c6a0aa154b0b9b3e3",
+      "unchanged": true
+    }
+  ],
+  "regional": [
+    {
+      "variant": "pal",
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-PAL-original-candidate05.d64",
+      "sha256": "c0b6e4e9779a6bf4b7ea333dee639c6309c799515570fda2371519ccf5710efc",
+      "files": 64,
+      "all_directory_names_and_payloads_exact": true,
+      "native_all_42_loads_bound": true,
+      "expanded_input_bytes": 178796,
+      "dali_bytes": 102851
+    },
+    {
+      "variant": "ntsc",
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-original-candidate05.d64",
+      "sha256": "7542016a0ee46b354629857bb4526f3a028298f5ada2313cb0893cb498521847",
+      "files": 64,
+      "all_directory_names_and_payloads_exact": true,
+      "native_all_42_loads_bound": true,
+      "expanded_input_bytes": 178630,
+      "dali_bytes": 102704
+    },
+    {
+      "variant": "pal-8580",
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-PAL-8580-2voice-boost-candidate05.d64",
+      "sha256": "e8e84db7a3f50a78d4ad5e81bce52274a3fc432c05ef6b9055a0b70a60ffccd2",
+      "files": 64,
+      "all_directory_names_and_payloads_exact": true,
+      "native_all_42_loads_bound": false,
+      "expanded_input_bytes": 178796,
+      "dali_bytes": 102870
+    },
+    {
+      "variant": "ntsc-8580",
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-8580-2voice-boost-candidate05.d64",
+      "sha256": "3d17e83f40e09c4a9ed51d2ce075991ae27529a19ba48f9639170556a1817f39",
+      "files": 64,
+      "all_directory_names_and_payloads_exact": true,
+      "native_all_42_loads_bound": false,
+      "expanded_input_bytes": 178630,
+      "dali_bytes": 102723
+    }
+  ],
+  "universal": {
+    "disk": "dist\\GrandPrixCircuit-Krill-Dali-Universal-candidate05.d81",
+    "sha256": "a084ffdb60a719b1ddd714f98323d2b274d7c66a1cc6d39dbef45ee9d0244594",
+    "files": 133,
+    "all_directory_names_and_payloads_exact": true,
+    "native_resource_proofs": [
+      {
+        "region": "pal",
+        "reports": [
+          "analysis\\native\\loader-universal-pal-05-bus\\report.json"
+        ]
+      },
+      {
+        "region": "ntsc",
+        "reports": [
+          "analysis\\native\\loader-universal-ntsc-05-bus\\report.json"
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Native emulation is not physical C64, SID or drive certification.",
+    "8580 boost deliberately uses two tonal voices plus digis.",
+    "Game builds use native Krill; KERNAL fallback/SD2IEC are not qualified.",
+    "Audio clock-retuning experiments are not enabled in the delivered default disks."
+  ],
+  "original_native_unpack_cases": 56,
+  "audio_component_cases": 16,
+  "regional_byte_identical_rebuilds": 4,
+  "final_score_cases": 9,
+  "full_clean_rebuild": "pass",
+  "gameplay_scope": "Candidate03 first-track gameplay; all 164 game inputs and adapters unchanged in candidate05; final saver separately qualified"
+}

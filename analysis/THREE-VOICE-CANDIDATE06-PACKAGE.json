@@ -1,0 +1,27 @@
+{
+  "status": "packaged",
+  "path": "dist\\GrandPrixCircuit-Krill-Dali-3voice-candidate06-TestPack.zip",
+  "sha256": "7aa93d7943364a7c141c0a6120720bb37dddd3b52f6ce49bb6b3b7b5433627de",
+  "bytes": 3285234,
+  "files": 19,
+  "audio_clips": [
+    {
+      "path": "audio/original-8580.wav",
+      "source": "analysis\\three-voice-score\\native-ntsc-title-original-mixed-01\\capture.wav",
+      "source_sha256": "54271bb06ea087e9bb6d93db07b8516de41f5bd12ad6c131e3579cf75902f095",
+      "start_seconds": 8,
+      "seconds": 20,
+      "processing": "PCM range copied verbatim; no gain normalization or other processing",
+      "sha256": "58153714814ba161879cd085ba2026fa836d037e181fcea8d6bac5fdec6ee2a9"
+    },
+    {
+      "path": "audio/enhanced-8580-three-voices.wav",
+      "source": "analysis\\three-voice-score\\native-ntsc-title-pulse-v3-mixed-01\\capture.wav",
+      "source_sha256": "3c1a147761b21568b0044ffd2556cd25c213afa2147d23b51bedef7933a4fc90",
+      "start_seconds": 8,
+      "seconds": 20,
+      "processing": "PCM range copied verbatim; no gain normalization or other processing",
+      "sha256": "6fc3813a4f17f2f3946a99287136c5f3d6f25c152b19f6df4f6554b8ad6a506f"
+    }
+  ]
+}

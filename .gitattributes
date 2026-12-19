@@ -1,0 +1,2 @@
+# Keep every file byte-exact: build manifests and SHA256SUMS hash these files.
+* -text

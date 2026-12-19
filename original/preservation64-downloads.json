@@ -1,0 +1,50 @@
+[
+  {
+    "title": "File:Accolade GrandPrixCircuit CZ s0.g64",
+    "url": "https://preservation64.de/images/a/a8/Accolade_GrandPrixCircuit_CZ_s0.g64",
+    "status": "download_failed",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "title": "File:GrandPrixCircuit Accolade stefanh s0.g64",
+    "url": "https://preservation64.de/images/c/c6/GrandPrixCircuit_Accolade_stefanh_s0.g64",
+    "status": "download_failed",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "title": "File:GrandPrixCircuit rakki s0.g64",
+    "url": "https://preservation64.de/images/3/39/GrandPrixCircuit_rakki_s0.g64",
+    "status": "download_failed",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "title": "File:GrandPrixCircuit tnt s0.g64",
+    "url": "https://preservation64.de/images/1/1d/GrandPrixCircuit_tnt_s0.g64",
+    "status": "download_failed",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "title": "File:Streams Accolade GrandPrixCircuit CZ.zip",
+    "url": "https://preservation64.de/images/e/eb/Streams_Accolade_GrandPrixCircuit_CZ.zip",
+    "status": "download_failed",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "title": "File:Streams GrandPrixCircuit Accolade stefanh.zip",
+    "url": "https://preservation64.de/images/4/47/Streams_GrandPrixCircuit_Accolade_stefanh.zip",
+    "status": "download_failed",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "title": "File:Streams GrandPrixCircuit rakki.zip",
+    "url": "https://preservation64.de/images/2/2e/Streams_GrandPrixCircuit_rakki.zip",
+    "status": "download_failed",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "title": "File:Streams GrandPrixCircuit tnt.zip",
+    "url": "https://preservation64.de/images/0/09/Streams_GrandPrixCircuit_tnt.zip",
+    "status": "download_failed",
+    "error": "HTTP Error 401: Unauthorized"
+  }
+]

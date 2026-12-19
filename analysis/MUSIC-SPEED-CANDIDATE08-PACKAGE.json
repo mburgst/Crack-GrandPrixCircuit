@@ -1,0 +1,9 @@
+{
+  "status": "pass",
+  "archive": "dist\\GrandPrixCircuit-Krill-Dali-intro-speed-candidate08-TestPack.zip",
+  "sha256": "f23229495699d1519fd97cc4b4c7e6fffe4c75fbb2f1e5d23d81642fdff6e772",
+  "bytes": 475940,
+  "files": 22,
+  "intro_only": true,
+  "prior_releases_retained": true
+}

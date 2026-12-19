@@ -1,0 +1,8 @@
+{
+  "source": "C:\\C64\\Source\\Crack_Katakis\\tools\\unpack_nbz.py",
+  "source_sha256": "2b0b0cdf041c66bb29c20cf2f90f70eeb415b1bf035804cd57bd6c4fcce01e97",
+  "retained_helper": "tools\\raw_capture_support.py",
+  "transformation": "Retain generic NBZ unpack, finite NIB track decode helpers through save_json; omit Katakis-specific audit/main functions.",
+  "license_file": "tools/vendor/nibtools/lz.c",
+  "license_source_sha256": "543f1725608a9a8a36e804096051ce2cb04229bd8ad0fe4621f8a193d7f0b253"
+}

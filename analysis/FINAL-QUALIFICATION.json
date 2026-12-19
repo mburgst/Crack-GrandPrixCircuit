@@ -1,0 +1,81 @@
+{
+  "status": "qualified_with_limits",
+  "release_audit_sha256": "8893934d308a60d7040c1d38f4609feb279d4114a23ec10d3d98b298a3aa9baa",
+  "media": [
+    {
+      "variant": "pal",
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-PAL-original-candidate05.d64",
+      "sha256": "c0b6e4e9779a6bf4b7ea333dee639c6309c799515570fda2371519ccf5710efc",
+      "files": 64,
+      "all_directory_names_and_payloads_exact": true,
+      "native_all_42_loads_bound": true,
+      "expanded_input_bytes": 178796,
+      "dali_bytes": 102851
+    },
+    {
+      "variant": "ntsc",
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-original-candidate05.d64",
+      "sha256": "7542016a0ee46b354629857bb4526f3a028298f5ada2313cb0893cb498521847",
+      "files": 64,
+      "all_directory_names_and_payloads_exact": true,
+      "native_all_42_loads_bound": true,
+      "expanded_input_bytes": 178630,
+      "dali_bytes": 102704
+    },
+    {
+      "variant": "pal-8580",
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-PAL-8580-2voice-boost-candidate05.d64",
+      "sha256": "e8e84db7a3f50a78d4ad5e81bce52274a3fc432c05ef6b9055a0b70a60ffccd2",
+      "files": 64,
+      "all_directory_names_and_payloads_exact": true,
+      "native_all_42_loads_bound": false,
+      "expanded_input_bytes": 178796,
+      "dali_bytes": 102870
+    },
+    {
+      "variant": "ntsc-8580",
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-8580-2voice-boost-candidate05.d64",
+      "sha256": "3d17e83f40e09c4a9ed51d2ce075991ae27529a19ba48f9639170556a1817f39",
+      "files": 64,
+      "all_directory_names_and_payloads_exact": true,
+      "native_all_42_loads_bound": false,
+      "expanded_input_bytes": 178630,
+      "dali_bytes": 102723
+    },
+    {
+      "disk": "dist\\GrandPrixCircuit-Krill-Dali-Universal-candidate05.d81",
+      "sha256": "a084ffdb60a719b1ddd714f98323d2b274d7c66a1cc6d39dbef45ee9d0244594",
+      "files": 133,
+      "all_directory_names_and_payloads_exact": true,
+      "native_resource_proofs": [
+        {
+          "region": "pal",
+          "reports": [
+            "analysis\\native\\loader-universal-pal-05-bus\\report.json"
+          ]
+        },
+        {
+          "region": "ntsc",
+          "reports": [
+            "analysis\\native\\loader-universal-ntsc-05-bus\\report.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    "analysis/RELEASE-AUDIT.json",
+    "analysis/native/SCORE-FINAL-SUMMARY.json",
+    "analysis/native/GAMEPLAY-CANDIDATE03-SUMMARY.json",
+    "analysis/game-payloads-c03-to-c05.json",
+    "build/universal/qualification.json",
+    "build/Full Rebuild From Originals/FULL-REBUILD-REPORT.json"
+  ],
+  "limits": [
+    "Native emulation is not physical C64, SID or drive certification.",
+    "8580 boost deliberately uses two tonal voices plus digis.",
+    "Game builds use native Krill; KERNAL fallback/SD2IEC are not qualified.",
+    "Audio clock-retuning experiments are not enabled in the delivered default disks.",
+    "First-track driving and UI return verified; full laps/championships not exhaustively played."
+  ]
+}

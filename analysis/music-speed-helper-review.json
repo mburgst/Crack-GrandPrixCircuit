@@ -1,0 +1,284 @@
+{
+  "status": "pass",
+  "helper_path": "build\\music-speed\\ntsc-clock\\helper.prg",
+  "helper_sha256": "fa636552e75e4a264b81d5158ebd960dc08dd8344de9f53be28d7c038eaaada5",
+  "helper_bytes": 561,
+  "manifest_sha256": "6cf4e04e6eb1375f6cfdc7b84deadd1b4862c2fe76053622450e962b15f21d5d",
+  "abi_cases": 907,
+  "original_sta_reproduced": true,
+  "frequency_lookup_cases": 4096,
+  "frequency_lookups_preserve_original_lda_semantics": true,
+  "aliased_duration_word_unchanged": true,
+  "registers_and_real_processor_flags_preserved": true,
+  "only_intro_header_selects_ntsc": true,
+  "other_headers_restore_pal": true,
+  "repeated_sequence_headers": [
+    8539,
+    10250,
+    8539,
+    15311,
+    10250,
+    8539,
+    8538
+  ],
+  "unexpected_memory_writes": false,
+  "helper_cycles_with_jsr_rts": {
+    "minimum": 3669,
+    "maximum": 3703
+  },
+  "real_call_site_audit": {
+    "direct_init_calls": [
+      {
+        "resource": "TI",
+        "address": 5755,
+        "opcode": 32
+      }
+    ],
+    "transition_cases": [
+      {
+        "previous_song": 1,
+        "next_song": 2,
+        "instructions_to_helper": 162,
+        "cia2_mask_then_stop_writes": [
+          [
+            56589,
+            127
+          ],
+          [
+            56590,
+            0
+          ]
+        ],
+        "cia2_timer_a_stopped_before_helper": true
+      },
+      {
+        "previous_song": 2,
+        "next_song": 1,
+        "instructions_to_helper": 162,
+        "cia2_mask_then_stop_writes": [
+          [
+            56589,
+            127
+          ],
+          [
+            56590,
+            0
+          ]
+        ],
+        "cia2_timer_a_stopped_before_helper": true
+      },
+      {
+        "previous_song": 1,
+        "next_song": 3,
+        "instructions_to_helper": 162,
+        "cia2_mask_then_stop_writes": [
+          [
+            56589,
+            127
+          ],
+          [
+            56590,
+            0
+          ]
+        ],
+        "cia2_timer_a_stopped_before_helper": true
+      },
+      {
+        "previous_song": 3,
+        "next_song": 1,
+        "instructions_to_helper": 162,
+        "cia2_mask_then_stop_writes": [
+          [
+            56589,
+            127
+          ],
+          [
+            56590,
+            0
+          ]
+        ],
+        "cia2_timer_a_stopped_before_helper": true
+      },
+      {
+        "previous_song": 2,
+        "next_song": 3,
+        "instructions_to_helper": 162,
+        "cia2_mask_then_stop_writes": [
+          [
+            56589,
+            127
+          ],
+          [
+            56590,
+            0
+          ]
+        ],
+        "cia2_timer_a_stopped_before_helper": true
+      },
+      {
+        "previous_song": 3,
+        "next_song": 2,
+        "instructions_to_helper": 162,
+        "cia2_mask_then_stop_writes": [
+          [
+            56589,
+            127
+          ],
+          [
+            56590,
+            0
+          ]
+        ],
+        "cia2_timer_a_stopped_before_helper": true
+      }
+    ],
+    "bootstrap_masks_and_drains_cia2_nmi": true,
+    "native_init_preconditions": [
+      {
+        "report": "analysis\\music-speed-validation\\final-boot-regional-pal-ntsc\\report.json",
+        "report_sha256": "a504ae6252ca6e225e70b942dca039bf806a2b9ee29031428e56b7712c1a3735",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 8539,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "observed_at": "music-init-entry"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-boot-regional-pal-ntsc\\report.json",
+        "report_sha256": "a504ae6252ca6e225e70b942dca039bf806a2b9ee29031428e56b7712c1a3735",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 8539,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "observed_at": "helper-entry-1230"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-boot-regional-pal-pal\\report.json",
+        "report_sha256": "ccb35e540813c7e7d2fd53294f9309874f0d84c6a06a9e4941b6b446a0eab092",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 8539,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "observed_at": "music-init-entry"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-boot-universal-ntsc\\report.json",
+        "report_sha256": "5bf303c92dc874d33e034984986f2b385c75ede31c481dccf91be30e414285bf",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 8537,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "observed_at": "music-init-entry"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-boot-universal-pal-pal\\report.json",
+        "report_sha256": "337f394ab5ad2d25bc4023e349fbf6c78be40f3d9fd75fd8dda34fa2b276e6c9",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 8539,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "observed_at": "music-init-entry"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\report.json",
+        "report_sha256": "bf241acdba4e3b973aec0b33214c7c9f101658db78ba7c96fdf65015ce927790",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 8539,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "observed_at": "music-init-entry"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\report.json",
+        "report_sha256": "bf241acdba4e3b973aec0b33214c7c9f101658db78ba7c96fdf65015ce927790",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 8539,
+        "cia2_cra": 8,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "4403",
+        "nmi_handler_first_four": "48a50148",
+        "table_copy_safe": true,
+        "observed_at": "helper-entry-1230"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\report.json",
+        "report_sha256": "bf241acdba4e3b973aec0b33214c7c9f101658db78ba7c96fdf65015ce927790",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 10250,
+        "cia2_cra": 0,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "2b0b",
+        "nmi_handler_first_four": "408549e6",
+        "table_copy_safe": true,
+        "observed_at": "helper-entry-1230"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\report.json",
+        "report_sha256": "bf241acdba4e3b973aec0b33214c7c9f101658db78ba7c96fdf65015ce927790",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": false,
+        "header": 8539,
+        "cia2_cra": 0,
+        "cia2_crb": 8,
+        "a1": 0,
+        "vector_fffa": "2b0b",
+        "nmi_handler_first_four": "408549e6",
+        "table_copy_safe": true,
+        "observed_at": "helper-entry-1230"
+      },
+      {
+        "report": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\report.json",
+        "report_sha256": "bf241acdba4e3b973aec0b33214c7c9f101658db78ba7c96fdf65015ce927790",
+        "old_sample_nmi_quiescent": true,
+        "timer_b_running_with_original_bare_rti_vector": true,
+        "header": 10250,
+        "cia2_cra": 0,
+        "cia2_crb": 1,
+        "a1": 0,
+        "vector_fffa": "2b0b",
+        "nmi_handler_first_four": "408549e6",
+        "table_copy_safe": true,
+        "observed_at": "helper-entry-1230",
+        "snapshot": "analysis\\music-speed-validation\\final-gameplay-universal-pal-ntsc-02\\helper-entry-4.vsf",
+        "snapshot_sha256": "d073ec9203ef3a5627fc1251179806fa02a012a82bdd4c0670801deba6ebb91f"
+      }
+    ],
+    "condition": "Prior-song transitions with A1!=0 execute the original stop routine, masking all CIA2 sources and stopping sample timer A before the helper. First bootstrap with A1=0 has both timers stopped. Post-race TI reload can have A1=0 and timer B running; observed FFFA=$0B2B points to original bare RTI ($40), so this NMI cannot read or alter the copied pitch/sample tables.",
+    "first_start_native_quiescence_observed": true,
+    "post_race_bare_rti_native_observed": true
+  },
+  "limits": [
+    "Offline emitted-6502 execution, not native CIA scheduling or analog output.",
+    "SEI masks IRQ only; helper correctness relies on old sample NMI being stopped before entry.",
+    "Direct-call scan does not prove absence of arbitrary self-modified or indirect entry points."
+  ],
+  "post_race_bare_rti_injection": {
+    "status": "pass",
+    "cases": 84,
+    "vector": "0B2B",
+    "actual_original_opcode": "40",
+    "scope": "Offline instruction-boundary injection of the observed bare-RTI NMI; no CIA timer scheduling claim"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "status": "pass",
+  "blocked_paths": [
+    {
+      "entry": "build_audio.main",
+      "blocked": true,
+      "message": "Audio/clock experiments are withdrawn by user instruction; keep original music and replay."
+    },
+    {
+      "entry": "build_three_voice_audio.main",
+      "blocked": true,
+      "message": "Unproven music/replay alteration withdrawn by user instruction. Original audio only."
+    },
+    {
+      "entry": "build_universal.main",
+      "blocked": true,
+      "message": "Dual-audio builds are withdrawn. Use build_original_audio_release.py for original music/replay only."
+    },
+    {
+      "entry": "build_game.build",
+      "options": {
+        "audio": "8580-2voice-boost"
+      },
+      "blocked": true
+    },
+    {
+      "entry": "build_game.build",
+      "options": {
+        "clock": true
+      },
+      "blocked": true
+    }
+  ]
+}

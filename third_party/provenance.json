@@ -1,0 +1,31 @@
+{
+  "description": "Generic loader dependencies copied byte-for-byte from our prior locally preserved upstream dependencies; no game code included",
+  "krill": {
+    "release": "https://csdb.dk/release/?id=226124",
+    "archive_url": "https://csdb.dk/getinternalfile.php/238373/loader-v194.zip",
+    "archive_sha256": "c273980bb81eb5b16e6163869cec147fc76e27bdba6d03e8a3438b8251aa00f1",
+    "author_fixes": "https://csdb.dk/release/?id=226124&show=goof",
+    "license": "krill-r194/upstream/loader/README"
+  },
+  "tools": {
+    "cc65/bin/ca65.exe": {
+      "sha256": "da72a6309891cd08dfde4e6e9684dc62f3a58d237812393c026c62cb27d984fe",
+      "bytes": 706860
+    },
+    "cc65/bin/ld65.exe": {
+      "sha256": "fdc0958724f11f886a3058f3227d21880fe8bb00f27d82007219f4ee1939e17e",
+      "bytes": 567936
+    },
+    "acme/acme.exe": {
+      "sha256": "4f95958df45371080c77d3b0fcff0de391f793ae371cac5e1a32774b4d42be86",
+      "bytes": 196086
+    }
+  },
+  "acme": {
+    "source": "acme/source",
+    "version": "ACME SVN r476",
+    "project": "https://sourceforge.net/projects/acme-crossass/",
+    "license": "acme/COPYING",
+    "scope": "Generic assembler binary built previously from preserved source; source retained beside binary"
+  }
+}

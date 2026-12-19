@@ -1,0 +1,13 @@
+{"op":"run","seconds":8,"label":"intro-visible"}
+{"op":"key","keys":["SPACE"],"hold":0.2,"settle":15,"label":"gametype"}
+{"op":"key","keys":["CURSOR_RIGHT"],"hold":0.1,"settle":1,"label":"champ-pending"}
+{"op":"trace_sector","keys":["C"],"label":"C-shortcut-guarded"}
+{"op":"run","seconds":15,"label":"C-visible"}
+{"op":"key","keys":["SPACE"],"hold":0.12,"settle":15,"label":"back-gametype"}
+{"op":"key","keys":["SPACE"],"hold":0.12,"settle":15,"label":"choose-car"}
+{"op":"key","keys":["SPACE"],"hold":0.12,"settle":15,"label":"initial-circuit-results"}
+{"op":"key","keys":["CURSOR_RIGHT","LEFT_SHIFT"],"hold":0.1,"settle":0.5,"label":"focus-load"}
+{"op":"key","keys":["CURSOR_RIGHT","LEFT_SHIFT"],"hold":0.1,"settle":0.5,"label":"focus-save"}
+{"op":"trace_sector","keys":["SPACE"],"label":"natural-HH-save"}
+{"op":"run","seconds":3,"label":"saved-circuit-results"}
+{"op":"quit","status":"natural-HH-save-complete"}

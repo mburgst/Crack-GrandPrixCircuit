@@ -1,0 +1,30 @@
+{
+  "scope": "Accepted candidate05 media remain the rollback baseline",
+  "media": [
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-PAL-original-candidate05.d64",
+      "sha256": "c0b6e4e9779a6bf4b7ea333dee639c6309c799515570fda2371519ccf5710efc",
+      "unchanged": true
+    },
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-original-candidate05.d64",
+      "sha256": "7542016a0ee46b354629857bb4526f3a028298f5ada2313cb0893cb498521847",
+      "unchanged": true
+    },
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-PAL-8580-2voice-boost-candidate05.d64",
+      "sha256": "e8e84db7a3f50a78d4ad5e81bce52274a3fc432c05ef6b9055a0b70a60ffccd2",
+      "unchanged": true
+    },
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-8580-2voice-boost-candidate05.d64",
+      "sha256": "3d17e83f40e09c4a9ed51d2ce075991ae27529a19ba48f9639170556a1817f39",
+      "unchanged": true
+    },
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-Universal-candidate05.d81",
+      "sha256": "a084ffdb60a719b1ddd714f98323d2b274d7c66a1cc6d39dbef45ee9d0244594",
+      "unchanged": true
+    }
+  ]
+}

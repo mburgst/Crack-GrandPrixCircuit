@@ -1,0 +1,9 @@
+{"op":"run","seconds":8,"label":"intro-visible"}
+{"op":"key","keys":["SPACE"],"hold":0.2,"settle":15,"label":"gametype"}
+{"op":"key","keys":["CURSOR_RIGHT"],"hold":0.1,"settle":1,"label":"champ-pending"}
+{"op":"key","keys":["SPACE"],"hold":0.12,"settle":15,"label":"choose-car"}
+{"op":"key","keys":["SPACE"],"hold":0.12,"settle":15,"label":"fresh-circuit-results"}
+{"op":"key","keys":["CURSOR_RIGHT","LEFT_SHIFT"],"hold":0.1,"settle":0.5,"label":"focus-load"}
+{"op":"trace_sector","keys":["SPACE"],"label":"natural-HH-load"}
+{"op":"run","seconds":3,"label":"after-load"}
+{"op":"quit","status":"natural-HH-load-complete"}

@@ -1,0 +1,16 @@
+{
+  "music_and_replay": "original_except_user_selected_pal_intro_clock",
+  "experimental_audio_modifications_authorized": false,
+  "reason": "User explicitly authorized a PAL-machine choice of PAL or NTSC tempo and pitch, including digis, restricted to the intro. Other music remains at its original regional settings.",
+  "authorized_exception": {
+    "hardware": "PAL only",
+    "scope": "Intro music only",
+    "default": "Original PAL",
+    "optional": "NTSC tempo and pitch including digi playback",
+    "menu_and_podium": "Original PAL settings restored",
+    "ntsc_hardware": "Original NTSC; no speed question"
+  },
+  "active_release": "candidate12-retry-score-cache-scene-qualified-intro-choice",
+  "withdrawn_release_audio": ["candidate05 optional two-voice boost", "candidate06 three-voice pulse-polarity experiment"],
+  "historical_artifacts": "Retained unchanged for evidence, not approved release audio"
+}

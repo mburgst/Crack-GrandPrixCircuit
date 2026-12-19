@@ -1,0 +1,51 @@
+{
+  "status": "pass",
+  "audio_policy": "Unmodified original music and replay only",
+  "media": [
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-Universal-original-candidate07.d81",
+      "sha256": "5fdb9b42bbc44888ca25a669c6d0abd7f46c7652d41c0bbad584202a32e8a31f"
+    },
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-PAL-original-candidate07.d64",
+      "sha256": "c0b6e4e9779a6bf4b7ea333dee639c6309c799515570fda2371519ccf5710efc"
+    },
+    {
+      "path": "dist\\GrandPrixCircuit-Krill-Dali-NTSC-original-candidate07.d64",
+      "sha256": "7542016a0ee46b354629857bb4526f3a028298f5ada2313cb0893cb498521847"
+    }
+  ],
+  "game_payloads_checked": 82,
+  "music_and_replay_byte_exact": true,
+  "music_or_replay_patches": false,
+  "no_alternative_audio_payloads": true,
+  "regional_disks_byte_identical_to_qualified_original_audio_candidate05": true,
+  "native_universal_boot_and_loader_proofs": [
+    {
+      "path": "analysis/native/original07-universal-pal-01/report.json",
+      "sha256": "d2f2ac8fff4ce355ccded9d1798583f97909961683a9e1f0a86e2aaf54fba68a",
+      "status": "pass"
+    },
+    {
+      "path": "analysis/native/loader-original07-universal-pal-01/report.json",
+      "sha256": "4529d3c1af0d0ea6053b706476e4355004be9a51210909b7f4c99e5c682dc7d3",
+      "status": "pass"
+    },
+    {
+      "path": "analysis/native/original07-universal-ntsc-01/report.json",
+      "sha256": "06f0f4ea7434d47afc63b2336216af5f2bcb09b3ffa5dbe9ce8d746ffc31255c",
+      "status": "pass"
+    },
+    {
+      "path": "analysis/native/loader-original07-universal-ntsc-01/report.json",
+      "sha256": "d0f1595fedaefd6763c2e649e4cec1bc08708b9dd8177a91fefa947e0ff0ee4e",
+      "status": "pass"
+    }
+  ],
+  "prior_artifacts_preserved": true,
+  "limits": [
+    "No claim that original 8580 digi limitations are fixed.",
+    "Byte identity and VICE execution do not certify physical SID output.",
+    "Original-audio regional gameplay/save qualifications carry forward by exact disk identity."
+  ]
+}

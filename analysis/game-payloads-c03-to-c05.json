@@ -1,0 +1,852 @@
+{
+  "scope": "All 41 game resources in all four modes unchanged; score module and bootstrap updated separately",
+  "passed": true,
+  "cases": [
+    {
+      "variant": "pal",
+      "name": "C1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "C2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "C3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "CM.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "CR.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "CS.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "D1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "D2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "D3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "GB.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "GO.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "GP.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "GR.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P0.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "P9.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "PA.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "S1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "S2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "S3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "S4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "S5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "S6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "S7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "S8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "T1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "T2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "T3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "T4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "T5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "T6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "T7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "T8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal",
+      "name": "TI.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "C1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "C2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "C3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "CM.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "CR.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "CS.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "D1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "D2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "D3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "GB.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "GO.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "GP.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "GR.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P0.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "P9.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "PA.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "S1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "S2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "S3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "S4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "S5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "S6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "S7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "S8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "T1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "T2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "T3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "T4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "T5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "T6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "T7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "T8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc",
+      "name": "TI.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "C1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "C2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "C3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "CM.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "CR.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "CS.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "D1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "D2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "D3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "GB.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "GO.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "GP.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "GR.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P0.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "P9.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "PA.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "S1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "S2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "S3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "S4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "S5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "S6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "S7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "S8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "T1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "T2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "T3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "T4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "T5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "T6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "T7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "T8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "pal-8580",
+      "name": "TI.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "C1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "C2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "C3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "CM.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "CR.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "CS.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "D1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "D2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "D3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "GB.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "GO.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "GP.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "GR.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P0.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "P9.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "PA.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "S1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "S2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "S3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "S4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "S5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "S6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "S7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "S8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "T1.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "T2.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "T3.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "T4.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "T5.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "T6.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "T7.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "T8.source.prg",
+      "same": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "name": "TI.source.prg",
+      "same": true
+    }
+  ],
+  "adapter_and_game_metadata": [
+    {
+      "variant": "pal",
+      "adapter_exact": true,
+      "runtime_before_metadata_exact": true,
+      "first41_metadata_exact": true
+    },
+    {
+      "variant": "ntsc",
+      "adapter_exact": true,
+      "runtime_before_metadata_exact": true,
+      "first41_metadata_exact": true
+    },
+    {
+      "variant": "pal-8580",
+      "adapter_exact": true,
+      "runtime_before_metadata_exact": true,
+      "first41_metadata_exact": true
+    },
+    {
+      "variant": "ntsc-8580",
+      "adapter_exact": true,
+      "runtime_before_metadata_exact": true,
+      "first41_metadata_exact": true
+    }
+  ]
+}

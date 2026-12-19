@@ -1,0 +1,15 @@
+# Grand Prix Circuit original-media acquisition
+
+Acquired on 28 October 2026 from the [C64 Preservation Project anniversary collection](https://archive.org/details/C64_Preservation_Project_10th_Anniversary_Collection): four Grand Prix Circuit G64 images, the four matching NBZ containers, and the four original ZIP member containers. The names identify Accolade 1988, PAL and NTSC, each with `(!)` and `(alt)` versions. The collection description identifies `!` as verified and images without it as unverified. This is collection verification, not a new inspection of physical retail disks.
+
+The inputs are retained byte-for-byte under `original/c64pp/`. `original/c64pp-g64-provenance.json` and `original/c64pp-nbz-provenance.json` record each URL, byte count, SHA-1 and SHA-256. `tools/acquire_original.py` can reacquire those identified members without replacing differing existing G64 bytes. The original archive metadata and member indexes are retained alongside the receipts.
+
+The collection describes the NIB and G64 archives as two formats of the same files. Thus a G64/NBZ pair is not independent evidence; neither are the `!`/`alt` names by themselves proof of independent retail disks. Decoded sector and file agreement must be reported separately. NBZ preserves raw nibble captures, not flux timing. No flux capture was acquired.
+
+[Preservation64's primary catalogue](https://preservation64.de/index.php?title=Grand_Prix_Circuit&oldid=73795) lists four working retail PAL disk sources: two UK, one German, and one marked DE?. Each has a G64 and KryoFlux stream archive, and each is marked verified by enigma. The UK captures were made in 2011 and 2013; the German captures in 2020 and 2026. This establishes that PAL retail versions were sold; Grand Prix Circuit was not exclusively an NTSC release. Binary region behavior still requires testing of the acquired images.
+
+All eight current Preservation64 media downloads returned HTTP 401, including the flux archives; their public image metadata, SHA-1s, sizes and URLs are retained in `original/preservation64-imageinfo.json` and download failures in `original/preservation64-downloads.json`. The acquired C64PP G64 hashes do not equal any of those four current G64 hashes. The records must therefore not be described as the identical captures. The PAL catalogue's protection field says `None`; that is catalogue metadata and does not replace a machine-code and drive-access audit of either regional release.
+
+The four optional scan downloads also returned HTTP 401. Public archive searches for Grand Prix Circuit flux additionally found PC/Apple captures; those were excluded as different platforms. No cracked game code, foreign patches, or foreign game assets were downloaded or used as build inputs by this acquisition task.
+
+Other releases' PAL-fix labels and user recollections may identify research questions, but are not source authentication. The original capture is the rollback and preservation master; diagnostic D64s and extracted files are derived outputs.

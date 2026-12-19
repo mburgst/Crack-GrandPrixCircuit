@@ -1,0 +1,9 @@
+{
+  "status": "pass",
+  "zip_rebuild_byte_identical": true,
+  "zip_sha256": "7aa93d7943364a7c141c0a6120720bb37dddd3b52f6ce49bb6b3b7b5433627de",
+  "image_hashes": {
+    "path": "dist\\GrandPrixCircuit-Krill-Dali-Universal-candidate06.d81",
+    "sha256": "9d7397be5d75dc558a3a31e17f24abbbc4b481134c08e653cf1910fed7c77e5d"
+  }
+}

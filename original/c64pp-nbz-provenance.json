@@ -1,0 +1,30 @@
+[
+  {
+    "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(!).nbz",
+    "url": "https://archive.org/download/C64_Preservation_Project_10th_Anniversary_Collection/C64_Preservation_Project_10th_Anniversary_Collection.zip/c64pp%2Fgrand_prix_circuit%5Baccolade_1988%5D%28ntsc%29%28%21%29.nbz",
+    "bytes": 233942,
+    "sha1": "14c98f160dc26736514160aceeea3111bc76bb43",
+    "sha256": "e2035da7ece4b0298895236a11b00a00ce48528d6c7dff29288cf44f8ede9a06"
+  },
+  {
+    "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](ntsc)(alt).nbz",
+    "url": "https://archive.org/download/C64_Preservation_Project_10th_Anniversary_Collection/C64_Preservation_Project_10th_Anniversary_Collection.zip/c64pp%2Fgrand_prix_circuit%5Baccolade_1988%5D%28ntsc%29%28alt%29.nbz",
+    "bytes": 190130,
+    "sha1": "1274ae05600222528ab034b5db8500162223a686",
+    "sha256": "e295f172cc4b7d5384cc1c0948fbc421a42279fb2a9a65af372b4b1e46051c8d"
+  },
+  {
+    "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(!).nbz",
+    "url": "https://archive.org/download/C64_Preservation_Project_10th_Anniversary_Collection/C64_Preservation_Project_10th_Anniversary_Collection.zip/c64pp%2Fgrand_prix_circuit%5Baccolade_1988%5D%28pal%29%28%21%29.nbz",
+    "bytes": 184229,
+    "sha1": "3e59c37419fdf7541b7aa1aeb9af733cc131ef3d",
+    "sha256": "9f03fc69af88299c5c898d8a1741001b0c4f572030b6ddb773221cfe67100c6e"
+  },
+  {
+    "path": "original\\c64pp\\grand_prix_circuit[accolade_1988](pal)(alt).nbz",
+    "url": "https://archive.org/download/C64_Preservation_Project_10th_Anniversary_Collection/C64_Preservation_Project_10th_Anniversary_Collection.zip/c64pp%2Fgrand_prix_circuit%5Baccolade_1988%5D%28pal%29%28alt%29.nbz",
+    "bytes": 226935,
+    "sha1": "8b9a0236b101a520b80c204ab967f4e09f6d8656",
+    "sha256": "e05be756b4952eb299e5d5781ab4ab43deef0b5f38c48f4c6a0aa154b0b9b3e3"
+  }
+]

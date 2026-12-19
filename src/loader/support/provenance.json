@@ -1,0 +1,14 @@
+[
+  {
+    "file": "vice_binary.py",
+    "source": "C:\\C64\\Source\\Crack_Katakis\\tools\\vice_binary.py",
+    "sha256": "799f8469edd6f86f595b545a86ff583807154097e36a1b68edfe2d3cd93db196",
+    "scope": "Our generic owned-process VICE test client, no game code"
+  },
+  {
+    "file": "hidden_vice.py",
+    "source": "C:\\C64\\Source\\Crack_Katakis\\tools\\hidden_vice.py",
+    "sha256": "41b2fa12d84a9e2b61a3b7ef920b65c4db0769e06c15c1d274b798fb688df295",
+    "scope": "Our generic owned-process VICE test client, no game code"
+  }
+]

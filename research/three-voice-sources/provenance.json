@@ -1,0 +1,14 @@
+[
+  {
+    "path": "research\\three-voice-sources\\mahoney-musik-runstop-v2.pdf",
+    "url": "https://livet.se/mahoney/c64-files/Musik_RunStop_Technical_Details_by_Pex_Mahoney_Tufvesson_v2.pdf",
+    "bytes": 13433740,
+    "sha256": "8081c0b94953e462113c64bd11ce194c2fec5ddf9a61c69acf8c2c898d3c279c"
+  },
+  {
+    "path": "research\\three-voice-sources\\the-c64-digi.txt",
+    "url": "https://raw.githubusercontent.com/Jeff-Birt/C64_DIGI/master/the_c64_digi.txt",
+    "bytes": 91506,
+    "sha256": "1452776b232b5903a7f848e8ff9295efc29d8822818646c0e07bd97e9812788a"
+  }
+]

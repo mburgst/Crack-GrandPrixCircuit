@@ -1,0 +1,254 @@
+[
+  {
+    "name": "TI",
+    "delta": 0,
+    "pal_bytes": 9923,
+    "ntsc_bytes": 9925
+  },
+  {
+    "name": "C1",
+    "delta": 0,
+    "pal_bytes": 444,
+    "ntsc_bytes": 444
+  },
+  {
+    "name": "C2",
+    "delta": 0,
+    "pal_bytes": 444,
+    "ntsc_bytes": 444
+  },
+  {
+    "name": "C3",
+    "delta": 0,
+    "pal_bytes": 444,
+    "ntsc_bytes": 444
+  },
+  {
+    "name": "P0",
+    "delta": 0,
+    "pal_bytes": 14235,
+    "ntsc_bytes": 14235
+  },
+  {
+    "name": "P1",
+    "delta": 0,
+    "pal_bytes": 9454,
+    "ntsc_bytes": 9454
+  },
+  {
+    "name": "P2",
+    "delta": 0,
+    "pal_bytes": 7468,
+    "ntsc_bytes": 7468
+  },
+  {
+    "name": "P3",
+    "delta": 0,
+    "pal_bytes": 3821,
+    "ntsc_bytes": 3821
+  },
+  {
+    "name": "P4",
+    "delta": 0,
+    "pal_bytes": 2602,
+    "ntsc_bytes": 2602
+  },
+  {
+    "name": "P6",
+    "delta": 0,
+    "pal_bytes": 7711,
+    "ntsc_bytes": 7710
+  },
+  {
+    "name": "P7",
+    "delta": 0,
+    "pal_bytes": 8323,
+    "ntsc_bytes": 8338
+  },
+  {
+    "name": "P8",
+    "delta": 0,
+    "pal_bytes": 8095,
+    "ntsc_bytes": 8088
+  },
+  {
+    "name": "P9",
+    "delta": 0,
+    "pal_bytes": 8982,
+    "ntsc_bytes": 8935
+  },
+  {
+    "name": "T1",
+    "delta": 0,
+    "pal_bytes": 2402,
+    "ntsc_bytes": 2402
+  },
+  {
+    "name": "T2",
+    "delta": 0,
+    "pal_bytes": 2066,
+    "ntsc_bytes": 2066
+  },
+  {
+    "name": "T3",
+    "delta": 0,
+    "pal_bytes": 2548,
+    "ntsc_bytes": 2548
+  },
+  {
+    "name": "T4",
+    "delta": 0,
+    "pal_bytes": 2231,
+    "ntsc_bytes": 2231
+  },
+  {
+    "name": "T5",
+    "delta": 0,
+    "pal_bytes": 2278,
+    "ntsc_bytes": 2278
+  },
+  {
+    "name": "T6",
+    "delta": 0,
+    "pal_bytes": 2349,
+    "ntsc_bytes": 2349
+  },
+  {
+    "name": "T7",
+    "delta": 0,
+    "pal_bytes": 2251,
+    "ntsc_bytes": 2251
+  },
+  {
+    "name": "T8",
+    "delta": 0,
+    "pal_bytes": 2443,
+    "ntsc_bytes": 2443
+  },
+  {
+    "name": "TI",
+    "delta": 1,
+    "pal_bytes": 9923,
+    "ntsc_bytes": 9925
+  },
+  {
+    "name": "C1",
+    "delta": 1,
+    "pal_bytes": 444,
+    "ntsc_bytes": 444
+  },
+  {
+    "name": "C2",
+    "delta": 1,
+    "pal_bytes": 444,
+    "ntsc_bytes": 444
+  },
+  {
+    "name": "C3",
+    "delta": 1,
+    "pal_bytes": 444,
+    "ntsc_bytes": 444
+  },
+  {
+    "name": "P0",
+    "delta": 1,
+    "pal_bytes": 14235,
+    "ntsc_bytes": 14235
+  },
+  {
+    "name": "P1",
+    "delta": 1,
+    "pal_bytes": 9454,
+    "ntsc_bytes": 9454
+  },
+  {
+    "name": "P2",
+    "delta": 1,
+    "pal_bytes": 7468,
+    "ntsc_bytes": 7468
+  },
+  {
+    "name": "P3",
+    "delta": 1,
+    "pal_bytes": 3821,
+    "ntsc_bytes": 3821
+  },
+  {
+    "name": "P4",
+    "delta": 1,
+    "pal_bytes": 2602,
+    "ntsc_bytes": 2602
+  },
+  {
+    "name": "P6",
+    "delta": 1,
+    "pal_bytes": 7711,
+    "ntsc_bytes": 7710
+  },
+  {
+    "name": "P7",
+    "delta": 1,
+    "pal_bytes": 8323,
+    "ntsc_bytes": 8338
+  },
+  {
+    "name": "P8",
+    "delta": 1,
+    "pal_bytes": 8095,
+    "ntsc_bytes": 8088
+  },
+  {
+    "name": "P9",
+    "delta": 1,
+    "pal_bytes": 8982,
+    "ntsc_bytes": 8935
+  },
+  {
+    "name": "T1",
+    "delta": 1,
+    "pal_bytes": 2402,
+    "ntsc_bytes": 2402
+  },
+  {
+    "name": "T2",
+    "delta": 1,
+    "pal_bytes": 2066,
+    "ntsc_bytes": 2066
+  },
+  {
+    "name": "T3",
+    "delta": 1,
+    "pal_bytes": 2548,
+    "ntsc_bytes": 2548
+  },
+  {
+    "name": "T4",
+    "delta": 1,
+    "pal_bytes": 2231,
+    "ntsc_bytes": 2231
+  },
+  {
+    "name": "T5",
+    "delta": 1,
+    "pal_bytes": 2278,
+    "ntsc_bytes": 2278
+  },
+  {
+    "name": "T6",
+    "delta": 1,
+    "pal_bytes": 2349,
+    "ntsc_bytes": 2349
+  },
+  {
+    "name": "T7",
+    "delta": 1,
+    "pal_bytes": 2251,
+    "ntsc_bytes": 2251
+  },
+  {
+    "name": "T8",
+    "delta": 1,
+    "pal_bytes": 2443,
+    "ntsc_bytes": 2443
+  }
+]
