@@ -10,13 +10,14 @@ No other group's crack, patch, trainer or asset was used.
 
 ## Releases
 
-Current release: **candidate12** (2026-10-29).
+Current release: **candidate13** (2026-12-20): one D64 for PAL and NTSC.
 
 | Disk | Use |
 |------|-----|
+| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate13.d64` | 1541: runs the original PAL or NTSC game, picked automatically |
 | `dist/GrandPrixCircuit-Krill-Dali-Universal-music-choice-candidate12.d81` | 1581: picks the original PAL or NTSC game automatically |
-| `dist/GrandPrixCircuit-Krill-Dali-PAL-music-choice-candidate12.d64` | 1541 on PAL |
-| `dist/GrandPrixCircuit-Krill-Dali-NTSC-original-candidate12.d64` | 1541 on NTSC |
+| `dist/GrandPrixCircuit-Krill-Dali-PAL-music-choice-candidate12.d64` | Previous release: 1541 on PAL |
+| `dist/GrandPrixCircuit-Krill-Dali-NTSC-original-candidate12.d64` | Previous release: 1541 on NTSC |
 | `dist/*candidate07*` | Earlier release with untouched original audio and no intro speed option |
 | `dist/*TestPack.zip` | Tester packs with media, checksums and evidence |
 
@@ -42,6 +43,9 @@ Full release notes: [`README.txt`](README.txt) and `README-candidate*.txt`.
 - New transient score/championship saver using Krill's native saver with read-back;
   separate save namespaces for PAL and NTSC on the universal disk.
 - Optional NTSC-speed intro music on PAL (`research/music-speed-audit.md`).
+- candidate13: one D64 for both systems. The PAL game is complete, NTSC differences
+  are stored as in-place patches applied by a small resident patcher
+  (`research/universal-d64.md`).
 - All three SID voices, digis, waveforms and ADSR stay original. The experimental
   8580 three-voice variants (candidate05/06) are withdrawn.
 
@@ -70,8 +74,9 @@ are listed in `original/SOURCE_PROVENANCE.json`.
 |------|----------|
 | `src/loader/` | Boot, universal PAL/NTSC boot, game adapter, music speed menu |
 | `src/score/` | Score/championship saver |
+| `src/universal/` | Patcher for the universal PAL/NTSC D64 |
 | `tools/` | Python build, extraction, packaging and qualification tools |
-| `tests/` | Audio, music speed, score and three-voice tests |
+| `tests/` | Audio, music speed, score, three-voice and universal-D64 tests |
 | `third_party/` | Pinned ACME, cc65 and Krill r194 with provenance |
 | `research/` | Protection, provenance, music and saver research notes |
 | `analysis/` | Analysis summaries (bulk VICE captures are kept locally only) |

@@ -1,0 +1,458 @@
+"""Build one 1541 D64 that runs the original PAL or NTSC game automatically.
+
+Inputs are the qualified candidate12 regional builds. The PAL game is stored
+complete. NTSC files that differ are stored either as alternate copies
+(first name byte | $80) or as in-place patch chunks against the PAL file;
+the PAL intro-music speed choice (TB/CB) is stored as patch chunks too.
+A resident patcher (src/universal/patcher.asm) applies the chunks after the
+PAL file is loaded. One bootstrap UB replaces the three 43-block regional
+bootstraps; the music-speed menu passes the chosen variant to it.
+
+Every generated chunk set is verified by an exact simulator of the 6502
+patcher before the disk is written, and the finished disk is read back.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+from build_game import audit_filename_hashes, labels
+from verify_release import files as disk_files
+import universal_patch as U
+
+ROOT = Path(__file__).resolve().parents[1]
+C12 = ROOT/'build/candidate12'
+OUT = ROOT/'build/universal-d64'
+ACME = ROOT/'third_party/acme/acme.exe'
+C1541 = Path(r'C:\C64\Tools\GTK3VICE-3.10-win64\bin\c1541.exe')
+SHA = lambda data: hashlib.sha256(data).hexdigest()
+BLOCKS = lambda n: -(-n//254)
+
+# Runtime layout (see src/universal/patcher.asm and research note)
+TABLE = 0x04d6
+VARS = 0x0764
+PART_A, PART_B, PART_C = 0x087c, 0x0110, 0xff80
+PX_BUFFER, PX_CAP = 0xbf40, 192
+NB_BUFFER, NB_CAP = 0x1230, 504          # dead decoder cavity of NTSC CM
+NB_OVH, NB_OVH_CAP = 0x1428, 62           # $1428-$1465
+TEMPLATE = 0x2c00                         # runtime template inside boot.prg
+CALL_SITE = 0x0427                        # adapter: jsr KrillLoadCompd
+SETUP = 0x3200                            # first byte after boot.prg
+
+
+def run(command, cwd):
+    result = subprocess.run(list(map(str, command)), cwd=cwd, capture_output=True,
+                            text=True, timeout=300)
+    assert result.returncode == 0, result.stdout+result.stderr
+    return result.stdout+result.stderr
+
+
+def prg(path):
+    data = Path(path).read_bytes()
+    return data[0] | data[1] << 8, data[2:]
+
+
+class Chunks:
+    """Global chunk-name allocator: consecutive name bytes per chain."""
+    def __init__(self, reserved):
+        self.used = set(reserved)
+        self.hashes = {}
+        from build_game import filename_hash
+        self.hash = filename_hash
+        for name in reserved:
+            self.hashes[self.hash(name)] = name
+        self.files = []
+        self.order = list(range(0x41, 0x80))+list(range(0x23, 0x41))
+
+    def allocate(self, count):
+        for start_index in range(len(self.order)):
+            seq = self.order[start_index:start_index+count]
+            if len(seq) < count or seq != list(range(seq[0], seq[0]+count)):
+                continue
+            names = [bytes([v, 0x2e]) for v in seq]
+            if any(n in self.used or self.hash(n) in self.hashes for n in names):
+                continue
+            hs = [self.hash(n) for n in names]
+            if len(set(hs)) != count:
+                continue
+            for n, h in zip(names, hs):
+                self.used.add(n)
+                self.hashes[h] = n
+            return seq[0], names
+        raise RuntimeError('no free chunk name sequence')
+
+
+def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interleave=10):
+    out = Path(out_root or OUT).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    dist = Path(dist_root or ROOT/'dist').resolve()
+    base = {r: json.loads((C12/'base'/r/'manifest.json').read_text()) for r in ('pal', 'ntsc')}
+    pal_rows, ntsc_rows = base['pal']['resources'], base['ntsc']['resources']
+    names = [r['name'] for r in pal_rows]
+    ntsc_names = [r['name'] for r in ntsc_rows]
+    assert sorted(names) == sorted(ntsc_names) and len(names) == 42
+    loader = json.loads((ROOT/'build/loader/game-native-profile/manifest.json').read_text())
+    symbols = loader['symbols']
+    adapter = base['pal']['adapter_symbols']
+    assert adapter == base['ntsc']['adapter_symbols']
+    packer = ROOT/loader['dali']['path']
+
+    def source(region, name):
+        row = next(r for r in base[region]['resources'] if r['name'] == name)
+        path = ROOT/row['actual_input_path']
+        data = path.read_bytes()
+        assert SHA(data) == row['actual_input_sha256']
+        return row, data
+
+    def packed(region, name):
+        data = (C12/'base'/region/(name+'.dali.prg')).read_bytes()
+        row = next(r for r in base[region]['resources'] if r['name'] == name)
+        assert SHA(data) == row['sha256']
+        return data
+
+    # Targets that differ from the regional base inputs
+    ntsc_sp_source = (C12/'release/universal/score-ntsc.prg').read_bytes()
+    px_targets = {'TI': (C12/'music-speed/TI.prg').read_bytes(),
+                  'CM': (C12/'music-speed/CM-ntsc-intro.prg').read_bytes()}
+    speed = json.loads((C12/'release/build-report.json').read_text())
+    assert SHA(px_targets['TI']) == speed['timed_ti_sha256']
+    assert SHA(px_targets['CM']) == speed['timed_cm_sha256']
+
+    reserved = [b'BOOT', b'UB']+[n.encode() for n in names]
+    pal_scores = [(bytes.fromhex(r['name'].encode().hex()), ROOT/r['path']) for r in base['pal']['score_files']]
+    ntsc_scores = [(bytes([r['name'].encode()[0] | 0x80, r['name'].encode()[1]]), ROOT/r['path'])
+                   for r in base['ntsc']['score_files']]
+    reserved += [n for n, _ in pal_scores+ntsc_scores]
+    alt_names = {}
+    chunks = Chunks(reserved)
+    tables = {'PB': [0]*42, 'PX': [0]*42, 'NB': [0]*42}
+    chunk_groups = {}
+    alt_by_name = {}
+    decisions = []
+
+    def add_patch(variant, index, name, pal_row, pal_src, target, cap, buffer, ovh_addr, ovh_cap, clear):
+        la, a = pal_row['load'], pal_src[2:]
+        lb, b = target[0] | target[1] << 8, target[2:]
+        overhang, chunk_list = U.make(a, la, b, lb, cap)
+        assert overhang <= ovh_cap, (name, overhang)
+        for offset, seed in ((0, 1), (0x40, 2), (-0x30, 3)):
+            U.run_case(a, la, b, lb, chunk_list, buffer, ovh_addr, clear, offset=offset, seed=seed)
+        first, chain = chunks.allocate(len(chunk_list))
+        assert 1 <= first <= 0x7f
+        tables[variant][index] = first
+        rows = []
+        chain_files = []
+        chunk_groups.setdefault(name, []).append(chain_files)
+        for cname, data in zip(chain, chunk_list):
+            payload = bytes([buffer & 255, buffer >> 8])+data
+            path = out/'chunks'/(cname[:1].hex()+'.prg')
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(payload)
+            chain_files.append((cname, path))
+            rows.append({'name_hex': cname.hex(), 'bytes': len(payload), 'sha256': SHA(payload)})
+        return {'variant': variant, 'name': name, 'action': 'patch', 'overhang': overhang,
+                'chunks': rows, 'blocks': sum(BLOCKS(r['bytes']) for r in rows),
+                'target_sha256': SHA(target), 'source_sha256': SHA(pal_src)}
+
+    for name in names:
+        index = ntsc_names.index(name)          # NB uses the NTSC metadata order
+        prow, psrc = source('pal', name)
+        nrow, nsrc = source('ntsc', name)
+        if name == 'SP':
+            nsrc = ntsc_sp_source
+        same_packed = packed('pal', name) == packed('ntsc', name) and name != 'SP'
+        if same_packed and prow['load'] == nrow['load'] and prow['end'] == nrow['end']:
+            assert psrc == nsrc
+            decisions.append({'variant': 'NB', 'name': name, 'action': 'shared'})
+            continue
+        full_blocks = BLOCKS(len(packed('ntsc', name)))
+        patch = None
+        if name not in ('CM', 'GO'):
+            patch = add_patch('NB', index, name, prow, psrc, nsrc, NB_CAP, NB_BUFFER, NB_OVH, NB_OVH_CAP, 0)
+        if patch and patch['blocks'] < full_blocks:
+            decisions.append(patch)
+        else:
+            assert patch is None, ('patch larger than copy', name)
+            tables['NB'][index] = 0x80
+            alt = bytes([name.encode()[0] | 0x80, name.encode()[1]])
+            path = out/'alt'/(name+'.dali.prg')
+            path.parent.mkdir(exist_ok=True)
+            data = packed('ntsc', name)
+            path.write_bytes(data)
+            alt_by_name[name] = (alt, path)
+            decisions.append({'variant': 'NB', 'name': name, 'action': 'alternate copy',
+                              'name_hex': alt.hex(), 'blocks': full_blocks, 'sha256': SHA(data)})
+    for name, target in px_targets.items():
+        index = names.index(name)
+        prow, psrc = source('pal', name)
+        decisions.append(add_patch('PX', index, name, prow, psrc, target, PX_CAP, PX_BUFFER, 0, 0, PX_CAP))
+    # The PX chunks write into the PAL CM cavity; the buffer is cleared after use.
+
+    # ---------------------------------------------------------- patcher
+    work = out/'asm'
+    work.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT/'src/universal/patcher.asm', work/'patcher.asm')
+    (work/'patcher-main.asm').write_text(
+        'FileName=$%04x\nMetadata=$0780\nNFILES=42\nKrillLoadCompd=$%04x\nKrillLoadRaw=$%04x\n'
+        'Table=$%04x\nVars=$%04x\nPartA=$%04x\nPartB=$%04x\nPartC=$%04x\nPxBuffer=$%04x\n'
+        '* = $4000\n!source "patcher.asm"\n' % (adapter['FileName'], symbols['loadcompd'], symbols['loadraw'],
+                                               TABLE, VARS, PART_A, PART_B, PART_C, PX_BUFFER))
+    (work/'patcher.log').write_text(run([ACME, '-f', 'plain', '-o', 'patcher.bin', '-l', 'patcher.labels',
+                                         'patcher-main.asm'], work))
+    pl = labels(work/'patcher.labels')
+    blob = (work/'patcher.bin').read_bytes()
+    parts = {}
+    for key, addr in (('A', PART_A), ('B', PART_B), ('C', PART_C), ('D', VARS+9)):
+        start = pl['Part%sBlob' % key]-0x4000
+        size = pl['Part%sEnd' % key]-addr
+        parts[key] = blob[start:start+size]
+    assert pl['MyLoad'] == PART_A
+
+    # ---------------------------------------------------------- bootstrap UB
+    boot = bytearray((C12/'base/pal/boot.prg').read_bytes())
+    assert SHA(bytes(boot)) == base['pal']['boot_sha256'] if 'boot_sha256' in base['pal'] else True
+    load = boot[0] | boot[1] << 8
+    assert load == 0x0801 and load+len(boot)-2 == SETUP
+
+    def at(addr):
+        return addr-load+2
+
+    def runtime(addr):
+        return at(TEMPLATE+addr-0x300)
+    assert boot[runtime(CALL_SITE):runtime(CALL_SITE)+3] == bytes([0x20, symbols['loadcompd'] & 255, symbols['loadcompd'] >> 8])
+    boot[runtime(CALL_SITE):runtime(CALL_SITE)+3] = bytes([0x20, PART_A & 255, PART_A >> 8])
+    assert not any(boot[runtime(TABLE):runtime(0x500)])
+    assert not any(boot[runtime(VARS):runtime(0x780)])
+    vars_const = bytes([0, 0, 0x2e, 0])                    # OvhCount, ChunkName
+    boot[runtime(VARS):runtime(VARS)+4] = vars_const
+    boot[runtime(VARS+9):runtime(VARS+9)+len(parts['D'])] = parts['D']
+    assert boot[at(0x0900):at(0x0904)] == bytes.fromhex('78ada602')
+    boot[at(0x0900):at(0x0904)] = bytes([0x4c, SETUP & 255, SETUP >> 8, 0xea])
+    assert not any(boot[at(PART_A):at(0x0900)])
+    variant_vars = {'PB': (PX_BUFFER, 0, 0), 'PX': (PX_BUFFER, 0, PX_CAP),
+                    'NB': (NB_BUFFER, NB_OVH, 0)}
+    menu_labels = build_menu(out)
+    ntsc_meta = bytearray()
+    for row in ntsc_rows:
+        ntsc_meta += row['name'].encode()+row['load'].to_bytes(2, 'little')+row['end'].to_bytes(2, 'little')
+    pal_meta = boot[at(TEMPLATE+0x480):at(TEMPLATE+0x480)+252]
+    expected_pal = bytearray()
+    for row in pal_rows:
+        expected_pal += row['name'].encode()+row['load'].to_bytes(2, 'little')+row['end'].to_bytes(2, 'little')
+    assert bytes(pal_meta) == bytes(expected_pal)
+    nb_boot = Path(C12/'base/ntsc/boot.prg').read_bytes()
+    assert nb_boot[at(TEMPLATE+0x480):at(TEMPLATE+0x480)+252] == bytes(ntsc_meta)
+    setup_src = setup_asm(menu_labels['BootstrapName'], tables, variant_vars, parts, ntsc_meta,
+                          runtime_template=lambda a: TEMPLATE+a-0x300)
+    (work/'setup.asm').write_text(setup_src)
+    (work/'setup.log').write_text(run([ACME, '-f', 'plain', '-o', 'setup.bin', '-l', 'setup.labels', 'setup.asm'], work))
+    ub = bytes(boot)+(work/'setup.bin').read_bytes()
+    (out/'UB.prg').write_bytes(ub)
+
+    # ---------------------------------------------------------- disk
+    # Groups keep every PAL file next to its patch chunks and alternate copy:
+    # first chunk of each chain, PAL file, remaining chunks, alternate copy.
+    groups = [[(b'BOOT', out/'menu'/'menu.prg'), (b'UB', out/'UB.prg')]]
+    # Krill's 1541 drive code buffers ten directory entries and otherwise scans
+    # forward cyclically, so the directory follows the traced load order
+    # (menu pictures, difficulty, scenery, track, car, CR, GP, GR).
+    order = (['CM', 'TI', 'PA']+['P%d' % k for k in range(10)]+['D1', 'D2', 'D3']
+             + ['S%d' % k for k in range(1, 9)]+['T%d' % k for k in range(1, 9)]
+             + ['C1', 'C2', 'C3', 'CR', 'GP', 'GR', 'GB', 'GO', 'CS', 'SP'])
+    assert sorted(order) == sorted(names), set(order) ^ set(names)
+    for name in order:
+        chains = chunk_groups.get(name, [])
+        group = [chain[0] for chain in chains]
+        group.append((name.encode(), C12/'base/pal'/(name+'.dali.prg')))
+        assert sum(1 for chain in chains if len(chain) > 1) <= 1, ('load-next needs one tail per file', name)
+        for chain in chains:
+            group += chain[1:]          # loaded with Krill load-next: must follow directly
+        if name in alt_by_name:
+            group.append(alt_by_name[name])
+        groups.append(group)
+    groups.append([(n, p) for n, p in pal_scores]+[(n, p) for n, p in ntsc_scores])
+    files = [f for g in groups for f in g]
+    hash_audit = audit_filename_hashes([n for n, _ in files])
+    assert len(files) <= 144
+    dist.mkdir(parents=True, exist_ok=True)
+    disk = dist/('GrandPrixCircuit-Krill-Dali-Universal-candidate%s.d64' % revision)
+    if disk.exists():
+        disk.unlink()
+    (out/'disk.log').write_text(run([C1541, '-format', 'grand prix,gp', 'd64', disk], out))
+    layout = write_d64(disk, [[(n, Path(p).read_bytes()) for n, p in g] for g in groups], interleave, dir_interleave)
+    (out/'layout.json').write_text(json.dumps(layout, indent=1)+'\n')
+    validated = out/'validate-copy.d64'
+    shutil.copyfile(disk, validated)
+    run([C1541, validated, '-validate'], out)
+    assert validated.read_bytes() == disk.read_bytes(), 'c1541 validate changed the BAM'
+    validated.unlink()
+    actual = disk_files(disk)
+    expected = {n: Path(p).read_bytes() for n, p in files}
+    assert actual == expected, 'directory/payload read-back mismatch'
+    used = sum(BLOCKS(len(d)) for d in expected.values())
+    report = {
+        'status': 'built; native qualification separate',
+        'disk': str(disk.relative_to(ROOT)), 'disk_sha256': SHA(disk.read_bytes()),
+        'files': len(files), 'blocks_used': used, 'blocks_free': 664-used,
+        'tables': {k: v for k, v in tables.items()}, 'decisions': decisions,
+        'variant_vars': {k: list(v) for k, v in variant_vars.items()},
+        'patcher_labels': pl, 'patcher_parts': {k: {'bytes': len(v), 'sha256': SHA(v)} for k, v in parts.items()},
+        'ub_sha256': SHA(ub), 'ub_bytes': len(ub), 'menu_labels': menu_labels,
+        'filename_hash_audit': hash_audit,
+        'directory': [{'name_hex': n.hex(), 'path': str(Path(p).relative_to(ROOT)), 'sha256': SHA(Path(p).read_bytes())}
+                      for n, p in files],
+        'inputs': {'pal_manifest': 'build/candidate12/base/pal/manifest.json',
+                   'ntsc_manifest': 'build/candidate12/base/ntsc/manifest.json',
+                   'music_speed_report': 'build/candidate12/release/build-report.json'},
+        'limits': ['Simulator-verified patches; native qualification separate.',
+                   'No physical hardware certification.']}
+    (out/'manifest.json').write_text(json.dumps(report, indent=2)+'\n')
+    print(json.dumps({k: report[k] for k in ('disk', 'disk_sha256', 'files', 'blocks_used', 'blocks_free')}, indent=2))
+    return report
+
+
+SECTORS = [21]*17+[19]*7+[18]*6+[17]*5
+
+
+def write_d64(disk, groups, interleave=10, dir_interleave=2):
+    """Group-contiguous allocation alternating around the directory track.
+
+    Each group continues on the next track of its side, so a file and its
+    patch chunks are never split across the disk the way c1541 alternates.
+    """
+    data = bytearray(disk.read_bytes())
+    assert len(data) == 174848
+    offset = lambda t, s: (sum(SECTORS[:t-1])+s)*256
+    free = {t: set(range(SECTORS[t-1])) for t in range(1, 36) if t != 18}
+    sides = {'low': list(range(17, 0, -1)), 'high': list(range(19, 36))}
+    cursor = {'low': 0, 'high': 0}
+    entries = []
+    layout = []
+    pending = list(groups)
+    while pending:
+        group = pending.pop(0)
+        need = sum(BLOCKS(len(d)) for _, d in group)
+        def distance(side):
+            tracks = sides[side][cursor[side]:]
+            return abs(18-tracks[0]) if tracks and sum(len(free[t]) for t in tracks) >= need else 99
+        side = min(('low', 'high'), key=distance)
+        if distance(side) == 99:
+            assert len(group) > 1, 'disk full'
+            pending[:0] = [[f] for f in group]      # split only when it cannot fit whole
+            layout.append({'split_group': [n.hex() for n, _ in group]})
+            continue
+        sector = 0
+        for name, payload in group:
+            blocks = []
+            for _ in range(BLOCKS(len(payload))):
+                while not free[sides[side][cursor[side]]]:
+                    cursor[side] += 1
+                    sector = (sector+interleave) % 21
+                track = sides[side][cursor[side]]
+                n = SECTORS[track-1]
+                candidates = sorted(free[track], key=lambda x: (x-sector) % n)
+                sector = candidates[0]
+                free[track].remove(sector)
+                blocks.append((track, sector))
+                sector = (sector+interleave) % n
+            for k, (t, s) in enumerate(blocks):
+                piece = payload[k*254:(k+1)*254]
+                block = bytearray(256)
+                if k+1 < len(blocks):
+                    block[0:2] = bytes(blocks[k+1])
+                else:
+                    block[0:2] = bytes([0, len(piece)+1])
+                block[2:2+len(piece)] = piece
+                data[offset(t, s):offset(t, s)+256] = block
+            entries.append((name, blocks[0], len(blocks)))
+            layout.append({'name_hex': name.hex(), 'side': side, 'first': list(blocks[0]),
+                           'tracks': sorted({t for t, _ in blocks}), 'blocks': len(blocks)})
+    # directory: 18/1, then interleave 3 like 1541 DOS
+    chain, sector = [], 1
+    for _ in range(-(-len(entries)//8)):
+        chain.append(sector)
+        sector = (sector+dir_interleave) % 19
+        while sector == 0 or sector in chain:
+            sector = (sector+1) % 19
+    assert len(chain) <= 18
+    for index, dsector in enumerate(chain):
+        block = bytearray(256)
+        block[0:2] = bytes([18, chain[index+1]]) if index+1 < len(chain) else bytes([0, 255])
+        for slot, (name, (t, s), count) in enumerate(entries[index*8:index*8+8]):
+            e = block[slot*32:slot*32+32]
+            e[2] = 0x82
+            e[3:5] = bytes([t, s])
+            e[5:21] = name.ljust(16, b'\xa0')
+            e[30:32] = count.to_bytes(2, 'little')
+            block[slot*32:slot*32+32] = e
+        data[offset(18, dsector):offset(18, dsector)+256] = block
+    bam = offset(18, 0)
+    used18 = {0}|set(chain)
+    for t in range(1, 36):
+        avail = free[t] if t != 18 else set(range(19))-used18
+        bits = sum(1 << s for s in avail)
+        data[bam+4*t:bam+4*t+4] = bytes([len(avail), bits & 255, (bits >> 8) & 255, bits >> 16])
+    disk.write_bytes(data)
+    return layout
+
+
+def build_menu(out):
+    folder = out/'menu'
+    folder.mkdir(exist_ok=True)
+    text = (ROOT/'src/loader/music-speed-menu.asm').read_text()
+    old = 'LoadBootstrap:\n    lda #2\n    ldx #<BootstrapName\n    ldy #>BootstrapName\n'
+    assert text.count(old) == 1
+    text = text.replace(old, 'LoadBootstrap:\n    lda #2\n    ldx #<UbName\n    ldy #>UbName\n')
+    text = text.replace('BootstrapName: !text "PB"\n', 'BootstrapName: !text "PB"\nUbName: !text "UB"\n')
+    assert 'UbName: !text' in text
+    (folder/'menu.asm').write_text(text)
+    (folder/'menu.log').write_text(run([ACME, '-f', 'cbm', '-o', 'menu.prg', '-l', 'menu.labels',
+                                        '-DPAL_DISK=0', '-DMATCH_NTSC_PITCH=1', 'menu.asm'], folder))
+    return labels(folder/'menu.labels')
+
+
+def setup_asm(boot_name, tables, variant_vars, parts, ntsc_meta, runtime_template):
+    def data(label, payload):
+        rows = [payload[i:i+16] for i in range(0, len(payload), 16)]
+        return label+':\n'+''.join('!byte '+','.join('$%02x' % b for b in row)+'\n' for row in rows)
+
+    def copy(src, dst, length):
+        assert 0 < length <= 256
+        return ('    ldx #0\n-   lda %s,x\n    sta $%04x,x\n    inx\n    cpx #$%02x\n    bne -\n'
+                % (src, dst, length & 255))
+    stage = {}
+    for v in ('PB', 'PX', 'NB'):
+        buf, ovh, clear = variant_vars[v]
+        stage[v] = bytes(tables[v])+bytes([buf & 255, buf >> 8, ovh & 255, ovh >> 8, clear])
+    src = '; Generated: select the universal variant, then continue the original boot.\n'
+    src += '* = $%04x\n' % SETUP
+    src += 'Setup:\n    lda $%04x\n    cmp #$4e\n    beq IsNB\n    lda $%04x\n    cmp #$58\n    beq IsPX\n' % (boot_name, boot_name+1)
+    src += copy('VarPB', 0x0400, 47).replace('$0400', 'Stage') + '    jmp Common\n'
+    src += 'IsPX:\n'+copy('VarPX', 0x0400, 47).replace('$0400', 'Stage')+'    jmp Common\n'
+    src += 'IsNB:\n'+copy('VarNB', 0x0400, 47).replace('$0400', 'Stage')
+    src += copy('NtscMeta', runtime_template(0x0780), 252)
+    src += 'Common:\n'
+    src += copy('Stage', runtime_template(TABLE), 42)
+    src += '    ldx #0\n-   lda Stage+42,x\n    sta $%04x,x\n    inx\n    cpx #5\n    bne -\n' % runtime_template(VARS+4)
+    src += copy('CodeA', PART_A, len(parts['A']))
+    src += copy('CodeB', PART_B, len(parts['B']))
+    src += copy('CodeC', PART_C, len(parts['C']))
+    src += '    sei\n    lda $02a6\n    jmp $0904\n'
+    src += 'Stage: !fill 47,0\n'
+    src += data('VarPB', stage['PB'])+data('VarPX', stage['PX'])+data('VarNB', stage['NB'])
+    src += data('NtscMeta', ntsc_meta)
+    src += data('CodeA', parts['A'])+data('CodeB', parts['B'])+data('CodeC', parts['C'])
+    return src
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--out-root', type=Path)
+    p.add_argument('--dist-root', type=Path)
+    p.add_argument('--revision', default='13')
+    p.add_argument('--dir-interleave', type=int, default=2)
+    p.add_argument('--interleave', type=int, default=10)
+    a = p.parse_args()
+    main(a.out_root, a.dist_root, a.revision, a.dir_interleave, a.interleave)
