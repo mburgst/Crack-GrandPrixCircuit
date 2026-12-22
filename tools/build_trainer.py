@@ -1,0 +1,110 @@
+"""Build the race trainer, its loader hook and the kit menu BOOT for the universal D64.
+
+Every game address is located by a unique code signature in the regional GP file,
+so PAL and NTSC use the same source and a wrong input file stops the build.
+"""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ACME = ROOT/'third_party/acme/acme.exe'
+KIT = Path(os.environ.get('TRAINER_MENU_KIT', ROOT.parent/'TrainerMenuKit'))
+OPTIONS = 0x077a                 # resident option byte, bit 7 = trainers on
+NAME = 0x077b                    # resident trainer file name (zero terminated)
+HOOK_E, HOOK_F = 0xffe4, 0x01a1
+TRAINER_NAMES = {'pal': b'TR', 'ntsc': b'TN'}
+
+# name -> (signature, {symbol: (offset, kind)}); ?? = any byte
+# kind: here = address of that byte, word / zp = operand, byte = original byte value
+SIGNATURES = {
+    'main loop': ('20 ?? ?? E6 ?? A2 01 A5 ?? F0 F5 A5 ?? C9 03',
+                  {'MainLoop': (0, 'here'), 'RaceStep': (1, 'word'), 'MainLoop3': (3, 'byte'), 'Stop': (8, 'zp')}),
+    'key scan': ('A9 00 85 ?? A9 FD 8D 2F D0 A9 FF 8D 00 DC AD 01 DC 29 01',
+                 {'KeyScan': (0, 'here'), 'CtrlHeld': (3, 'zp')}),
+    'damage': ('AE ?? ?? F0 5E E6 ?? A7 ?? E0 28',
+               {'DamageAdd': (0, 'here'), 'LevelDamage': (1, 'word'), 'DamageAdd3': (3, 'byte'),
+                'DamageCount': (6, 'zp'), 'DamageDraw': (7, 'here')}),
+    'crash': ('AD ?? ?? D0 29 20 ?? ?? CE ?? ?? D0 F8',
+              {'CrashCall': (5, 'here'), 'CrashTarget': (6, 'word'), 'CrashCall3': (8, 'byte')}),
+    'wall': ('A9 3C 85 ?? A9 0D 85 ??', {'WallCrash': (0, 'here'), 'WallCount': (3, 'zp')}),
+    'heat': ('A5 ?? 18 6D ?? ?? 6D 06 9C 85 ?? C9 78 90 04 A9 0C 85',
+             {'HeatStore': (9, 'here'), 'EngineHeat': (10, 'zp')}),
+    'spin': ('C9 0A 90 09 A9 08 85 ?? A9 00 8D', {'SpinStart': (4, 'here'), 'SpinStop': (7, 'zp')}),
+    'autopilot': ('AD ?? ?? 49 01 8D ?? ?? 85 ?? 85 ?? 85 ?? 4C',
+                  {'AutoPilot': (1, 'word'), 'AutoSteer': (9, 'zp'), 'AutoSpeed': (11, 'zp'), 'AutoGears': (13, 'zp')}),
+    'turbo': ('AD ?? ?? 49 01 8D ?? ?? F0 05 A9 DC 20 ?? ??', {'Turbo': (1, 'word'), 'SetSpeed': (13, 'word')}),
+}
+SIGNATURES['level gears'] = ('A2 02 AD ?? ?? 0D ?? ?? 85 ?? F0 02 A2 03',
+                             {'LevelGears': (3, 'word'), 'DemoMode': (6, 'word'), 'GearsCheck': (9, 'zp')})
+
+
+def locate(load, data):
+    out = {}
+    for name, (text, fields) in SIGNATURES.items():
+        pattern = b''.join(b'.' if t == '??' else re.escape(bytes([int(t, 16)])) for t in text.split())
+        hits = [m.start() for m in re.finditer(b'(?=%s)' % pattern, data, re.S)]
+        assert len(hits) == 1, (name, 'signature hits', [hex(load+h) for h in hits])
+        for symbol, (offset, kind) in fields.items():
+            at = hits[0]+offset
+            out[symbol] = (load+at if kind == 'here' else data[at] | data[at+1] << 8 if kind == 'word' else data[at])
+    assert out['CrashTarget'] == out['DamageDraw']-2
+    assert out['WallCount'] == out['DamageCount'] and out['SpinStop'] == out['Stop']
+    assert out['GearsCheck'] == out['AutoGears']
+    return out
+
+
+def acme(work, source, output, fmt='plain'):
+    result = subprocess.run([str(ACME), '-f', fmt, '-o', output, '-l', Path(output).stem+'.labels', source],
+                            cwd=work, capture_output=True, text=True, timeout=120)
+    assert result.returncode == 0, result.stdout+result.stderr
+    return {n: int(v, 16) for n, v in re.findall(r'(?m)^\s*(\w+)\s*=\s*\$([0-9a-fA-F]+)',
+                                                 (work/(Path(output).stem+'.labels')).read_text())}
+
+
+def race_trainer(out, region, gp):
+    """Return (prg bytes, symbols) of the trainer for one regional GP file (with load address)."""
+    work = Path(out)/'trainer'/region
+    work.mkdir(parents=True, exist_ok=True)
+    symbols = locate(gp[0] | gp[1] << 8, gp[2:])
+    symbols['Opts'] = OPTIONS
+    (work/'trainer-symbols.inc').write_text(''.join('%s = $%0*x\n' % (k, 2 if v < 256 else 4, v)
+                                                    for k, v in sorted(symbols.items())))
+    shutil.copyfile(ROOT/'src/trainer/trainer.asm', work/'trainer.asm')
+    code = acme(work, 'trainer.asm', 'trainer.prg', 'cbm')
+    return (work/'trainer.prg').read_bytes(), {**symbols, **{k: v for k, v in code.items() if 0x9dc0 <= v <= 0x9f88}}
+
+
+def loader_hook(out, my_load, file_name, load_raw, near_rts, install=0x9dc0):
+    work = Path(out)/'trainer'
+    work.mkdir(parents=True, exist_ok=True)
+    (work/'hook.asm').write_text(
+        'MyLoad=$%04x\nFileName=$%04x\nKrillLoadRaw=$%04x\nTrainerName=$%04x\nNearRtsC=$%04x\nHookE=$%04x\n'
+        'HookF=$%04x\nInstall=$%04x\n* = $4000\n' % (my_load, file_name, load_raw, NAME, near_rts, HOOK_E, HOOK_F, install)
+        + (ROOT/'src/trainer/loader-hook.asm').read_text())
+    lab = acme(work, 'hook.asm', 'hook.bin')
+    blob = (work/'hook.bin').read_bytes()
+    size_e, size_f = lab['HookEEnd']-HOOK_E, lab['HookFEnd']-HOOK_F
+    return blob[:size_e], blob[size_e:size_e+size_f]
+
+
+def boot_menu(out):
+    """Return (BOOT prg path, labels with BootstrapName / TrainerOpts)."""
+    work = Path(out)/'trainer'/'menu'
+    work.mkdir(parents=True, exist_ok=True)
+    subprocess.run([sys.executable, str(KIT/'tools/build_menu.py'), str(ROOT/'src/trainer/gpc_menu.json'), str(work)],
+                   check=True, capture_output=True, text=True, timeout=120)
+    report = json.loads((work/'report.json').read_text())['labels']
+    items = json.loads((ROOT/'src/trainer/gpc_menu.json').read_text())['items']
+    music = next(i for i, it in enumerate(items) if it.get('id') == 'music')
+    (work/'kit-labels.inc').write_text('KitGated = %s\nKitDefault = %s\nMUSIC_ITEM = %d\n'
+                                       % (report['it_gated'], report['it_def'], music))
+    shutil.copyfile(ROOT/'src/trainer/boot-menu.asm', work/'boot-menu.asm')
+    lab = acme(work, 'boot-menu.asm', 'boot.prg', 'cbm')
+    lab.update({'Kit_'+k: int(v[1:], 16) for k, v in report.items()})
+    assert lab['TrainerOpts'] == 0xc003 and lab['MusicChoice'] == 0xc004
+    return work/'boot.prg', lab

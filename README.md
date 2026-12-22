@@ -10,12 +10,14 @@ No other group's crack, patch, trainer or asset was used.
 
 ## Releases
 
-Current release: **candidate13** (2026-12-20): one D64 for PAL and NTSC.
+Current release: **candidate14** (2026-12-22): one D64 for PAL and NTSC, with a
+trainer menu. Everything is off by default; then the game runs as in candidate13.
 
 | Disk | Use |
 |------|-----|
-| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate13.d64` | 1541: runs the original PAL or NTSC game, picked automatically |
-| `dist/GrandPrixCircuit-Krill-Dali-Universal-music-choice-candidate12.d81` | 1581: picks the original PAL or NTSC game automatically |
+| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate14.d64` | 1541: runs the original PAL or NTSC game, picked automatically, with trainer menu |
+| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate13.d64` | The same without trainers |
+| `dist/GrandPrixCircuit-Krill-Dali-Universal-music-choice-candidate12.d81` | 1581: picks the original PAL or NTSC game automatically (no trainers) |
 | `dist/GrandPrixCircuit-Krill-Dali-PAL-music-choice-candidate12.d64` | Previous release: 1541 on PAL |
 | `dist/GrandPrixCircuit-Krill-Dali-NTSC-original-candidate12.d64` | Previous release: 1541 on NTSC |
 | `dist/*candidate07*` | Earlier release with untouched original audio and no intro speed option |
@@ -24,9 +26,36 @@ Current release: **candidate13** (2026-12-20): one D64 for PAL and NTSC.
 **Start:** `LOAD"*",8,1` and `RUN`. Use writable copies so scores and championship
 data can be saved.
 
-On PAL the intro asks for the music speed: Return/1/F1 keeps the original PAL tempo,
-2/F3 plays the intro music at NTSC tempo and pitch. Everything else keeps the
-original settings.
+The menu (candidate14) starts the game with RETURN or F1. On PAL the row "Music" picks
+the speed of the intro music, original PAL or NTSC tempo and pitch (key M). On
+candidate12/13 this is a separate question: Return/1/F1 for PAL, 2/F3 for NTSC.
+
+### Trainers (candidate14)
+
+Set "Trainers" to on (key T) in the menu. Each trainer can be preset there and
+switched at any time during a race with the same key. The border flashes green for on
+and red for off. A choice made in a race stays for the following races.
+
+| Key | Trainer | Effect |
+|-----|---------|--------|
+| 4 | No damage | Collisions and driving off the road leave no damage |
+| 5 | Engine cannot blow | Engine heat stops just below the limit |
+| 6 | No spin | The car still slides but no longer spins around |
+| 7 | Automatic gears | On every level, not only on the easy ones |
+| 8 | Turbo | The game's own hidden turbo, speed 220, with automatic gears |
+| 9 | Autopilot | The game's own hidden autopilot steers, brakes and shifts |
+
+With "Trainers" off, nothing is changed in the game and keys 4-9 do nothing.
+
+Tested only in the VICE emulator, on PAL and NTSC with a 1541. Not tested: real
+hardware, a complete championship, a pit stop with trainers on, saving a lap record
+after a finished race, a 1581. Details: `research/trainer.md`.
+
+The original also has hidden developer keys that work in every version while a race is
+running. Hold CTRL and C= and press T turbo, C autopilot, X spin, 1/2 move the car
+sideways, `/` speed 10, `=` stop and repair, S debug display, D toggle "continue
+after retiring", R end the race. X and D are read from the code; their full effect was
+not confirmed in a test.
 
 Controls are the original ones: SPACE/RETURN selects, I/K accelerate/brake, J/L
 steer, A/Z change gears, joystick in port 2.
@@ -46,6 +75,8 @@ Full release notes: [`README.txt`](README.txt) and `README-candidate*.txt`.
 - candidate13: one D64 for both systems. The PAL game is complete, NTSC differences
   are stored as in-place patches applied by a small resident patcher
   (`research/universal-d64.md`).
+- candidate14: trainer menu (shared `TrainerMenuKit`) and a small race trainer that is
+  loaded behind the race program only when trainers are on (`research/trainer.md`).
 - All three SID voices, digis, waveforms and ADSR stay original. The experimental
   8580 three-voice variants (candidate05/06) are withdrawn.
 
@@ -64,6 +95,13 @@ checks, IRQ capture, loader/Dali, saver, game inputs, intro helper and the candi
 images under `build/candidate12`. `Build.cmd --use-qualified-extraction` reuses a
 hash-checked extraction. `VERIFY.cmd` audits the candidate12 payloads.
 
+The candidate14 disk is built from the candidate12 inputs. It needs `../TrainerMenuKit`
+and 64tass:
+
+```bat
+python tools/build_universal_d64.py --trainer --revision 14 --out-root build/universal-d64-c14 --dist-root build/universal-d64-c14/dist
+```
+
 **The original disk images are not part of this repository.** Place your own copies
 of the C64 Preservation Project captures in `original/c64pp/`; names, sizes and hashes
 are listed in `original/SOURCE_PROVENANCE.json`.
@@ -75,8 +113,9 @@ are listed in `original/SOURCE_PROVENANCE.json`.
 | `src/loader/` | Boot, universal PAL/NTSC boot, game adapter, music speed menu |
 | `src/score/` | Score/championship saver |
 | `src/universal/` | Patcher for the universal PAL/NTSC D64 |
+| `src/trainer/` | Trainer menu configuration, loader hook and race trainer |
 | `tools/` | Python build, extraction, packaging and qualification tools |
-| `tests/` | Audio, music speed, score, three-voice and universal-D64 tests |
+| `tests/` | Audio, music speed, score, three-voice, universal-D64 and trainer tests |
 | `third_party/` | Pinned ACME, cc65 and Krill r194 with provenance |
 | `research/` | Protection, provenance, music and saver research notes |
 | `analysis/` | Analysis summaries (bulk VICE captures are kept locally only) |

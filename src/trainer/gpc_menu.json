@@ -1,0 +1,33 @@
+{
+  "name": "grandprix",
+  "base": "0x0b00",
+  "screen": "0x0400",
+  "charset": "rom",
+  "sprite": "0x0340",
+  "zp": "0xf7",
+  "theme": "blue",
+  "title": ["GRAND PRIX CIRCUIT", "KRILL/DALI EDITION - TRAINER MENU"],
+  "footer": "UP/DOWN SELECT  LEFT/RIGHT CHANGE  FIRE",
+  "items": [
+    {"type": "master", "id": "master", "text": "TRAINERS", "key": "T", "store": {"addr": "0xc003", "bit": "0x80"},
+     "help": "NO: ORIGINAL GAME, KEYS 4-9 DO NOTHING"},
+    {"type": "toggle", "id": "damage", "text": "NO DAMAGE", "key": "4", "gated": true, "store": {"addr": "0xc003", "bit": "0x01"},
+     "help": "KEY 4 IN THE RACE SWITCHES IT"},
+    {"type": "toggle", "id": "engine", "text": "ENGINE CANNOT BLOW", "key": "5", "gated": true, "store": {"addr": "0xc003", "bit": "0x02"},
+     "help": "KEY 5 IN THE RACE SWITCHES IT"},
+    {"type": "toggle", "id": "spin", "text": "NO SPIN", "key": "6", "gated": true, "store": {"addr": "0xc003", "bit": "0x04"},
+     "help": "KEY 6 IN THE RACE SWITCHES IT"},
+    {"type": "toggle", "id": "gears", "text": "AUTOMATIC GEARS", "key": "7", "gated": true, "store": {"addr": "0xc003", "bit": "0x08"},
+     "help": "ON EVERY LEVEL. KEY 7 IN THE RACE"},
+    {"type": "toggle", "id": "turbo", "text": "TURBO", "key": "8", "gated": true, "store": {"addr": "0xc003", "bit": "0x10"},
+     "help": "ALWAYS FULL SPEED. KEY 8 IN THE RACE"},
+    {"type": "toggle", "id": "pilot", "text": "AUTOPILOT", "key": "9", "gated": true, "store": {"addr": "0xc003", "bit": "0x20"},
+     "help": "THE CAR DRIVES. KEY 9 IN THE RACE"},
+    {"type": "separator", "text": "OPTIONS"},
+    {"type": "choice", "id": "music", "text": "INTRO MUSIC SPEED", "key": "M", "choices": ["PAL", "NTSC"], "store": {"addr": "0xc004"},
+     "help": "PAL COMPUTERS ONLY, PAL IS ORIGINAL"},
+    {"type": "space"},
+    {"type": "start", "id": "start", "text": "START GAME", "key": "F1", "return": 0, "cursor": true,
+     "help": "JOYSTICK IN PORT 2 OR KEYBOARD"}
+  ]
+}

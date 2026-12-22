@@ -20,6 +20,7 @@ import subprocess
 
 from build_game import audit_filename_hashes, labels
 from verify_release import files as disk_files
+import build_trainer as T
 import universal_patch as U
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,7 +85,8 @@ class Chunks:
         raise RuntimeError('no free chunk name sequence')
 
 
-def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interleave=10):
+def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interleave=10,
+         trainer=False):
     out = Path(out_root or OUT).resolve()
     out.mkdir(parents=True, exist_ok=True)
     dist = Path(dist_root or ROOT/'dist').resolve()
@@ -125,6 +127,8 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     ntsc_scores = [(bytes([r['name'].encode()[0] | 0x80, r['name'].encode()[1]]), ROOT/r['path'])
                    for r in base['ntsc']['score_files']]
     reserved += [n for n, _ in pal_scores+ntsc_scores]
+    if trainer:
+        reserved += list(T.TRAINER_NAMES.values())
     alt_names = {}
     chunks = Chunks(reserved)
     tables = {'PB': [0]*42, 'PX': [0]*42, 'NB': [0]*42}
@@ -135,10 +139,21 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     def add_patch(variant, index, name, pal_row, pal_src, target, cap, buffer, ovh_addr, ovh_cap, clear):
         la, a = pal_row['load'], pal_src[2:]
         lb, b = target[0] | target[1] << 8, target[2:]
-        overhang, chunk_list = U.make(a, la, b, lb, cap)
+        # Generation and simulator check take over a minute; reuse a result only for
+        # identical inputs, parameters and patch tool.
+        key = SHA(repr((SHA(a), la, SHA(b), lb, cap, buffer, ovh_addr, clear,
+                        SHA((ROOT/'tools/universal_patch.py').read_bytes()))).encode())
+        cached = ROOT/'build/universal-d64-cache'/(key+'.json')
+        if cached.exists():
+            overhang, hexes = json.loads(cached.read_text())
+            chunk_list = [bytes.fromhex(h) for h in hexes]
+        else:
+            overhang, chunk_list = U.make(a, la, b, lb, cap)
+            for offset, seed in ((0, 1), (0x40, 2), (-0x30, 3)):
+                U.run_case(a, la, b, lb, chunk_list, buffer, ovh_addr, clear, offset=offset, seed=seed)
+            cached.parent.mkdir(exist_ok=True)
+            cached.write_text(json.dumps([overhang, [bytes(c).hex() for c in chunk_list]]))
         assert overhang <= ovh_cap, (name, overhang)
-        for offset, seed in ((0, 1), (0x40, 2), (-0x30, 3)):
-            U.run_case(a, la, b, lb, chunk_list, buffer, ovh_addr, clear, offset=offset, seed=seed)
         first, chain = chunks.allocate(len(chunk_list))
         assert 1 <= first <= 0x7f
         tables[variant][index] = first
@@ -233,7 +248,21 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     assert not any(boot[at(PART_A):at(0x0900)])
     variant_vars = {'PB': (PX_BUFFER, 0, 0), 'PX': (PX_BUFFER, 0, PX_CAP),
                     'NB': (NB_BUFFER, NB_OVH, 0)}
-    menu_labels = build_menu(out)
+    hook = None
+    trainer_files, trainer_info = [], {}
+    if trainer:
+        boot_prg, menu_labels = T.boot_menu(out)
+        hook = T.loader_hook(out, pl['MyLoad'], adapter['FileName'], symbols['loadraw'], pl['PartCEnd']-1)
+        assert PART_C+len(parts['C']) == T.HOOK_E and PART_B+len(parts['B']) == T.HOOK_F
+        assert not any(boot[runtime(T.NAME):runtime(T.NAME)+3]) and not any(boot[runtime(T.OPTIONS):runtime(0x780)])
+        assert VARS+9+len(parts['D']) <= T.OPTIONS
+        for region in ('pal', 'ntsc'):
+            data, info = T.race_trainer(out, region, source(region, 'GP')[1])
+            path = out/'trainer'/region/'trainer.prg'
+            trainer_files.append((T.TRAINER_NAMES[region], path))
+            trainer_info[region] = {'bytes': len(data)-2, 'sha256': SHA(data), 'symbols': info}
+    else:
+        boot_prg, menu_labels = out/'menu'/'menu.prg', build_menu(out)
     ntsc_meta = bytearray()
     for row in ntsc_rows:
         ntsc_meta += row['name'].encode()+row['load'].to_bytes(2, 'little')+row['end'].to_bytes(2, 'little')
@@ -245,7 +274,8 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     nb_boot = Path(C12/'base/ntsc/boot.prg').read_bytes()
     assert nb_boot[at(TEMPLATE+0x480):at(TEMPLATE+0x480)+252] == bytes(ntsc_meta)
     setup_src = setup_asm(menu_labels['BootstrapName'], tables, variant_vars, parts, ntsc_meta,
-                          runtime_template=lambda a: TEMPLATE+a-0x300)
+                          runtime_template=lambda a: TEMPLATE+a-0x300,
+                          hook=hook, options=menu_labels.get('TrainerOpts'))
     (work/'setup.asm').write_text(setup_src)
     (work/'setup.log').write_text(run([ACME, '-f', 'plain', '-o', 'setup.bin', '-l', 'setup.labels', 'setup.asm'], work))
     ub = bytes(boot)+(work/'setup.bin').read_bytes()
@@ -254,7 +284,7 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     # ---------------------------------------------------------- disk
     # Groups keep every PAL file next to its patch chunks and alternate copy:
     # first chunk of each chain, PAL file, remaining chunks, alternate copy.
-    groups = [[(b'BOOT', out/'menu'/'menu.prg'), (b'UB', out/'UB.prg')]]
+    groups = [[(b'BOOT', boot_prg), (b'UB', out/'UB.prg')]]
     # Krill's 1541 drive code buffers ten directory entries and otherwise scans
     # forward cyclically, so the directory follows the traced load order
     # (menu pictures, difficulty, scenery, track, car, CR, GP, GR).
@@ -271,6 +301,8 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
             group += chain[1:]          # loaded with Krill load-next: must follow directly
         if name in alt_by_name:
             group.append(alt_by_name[name])
+        if name == 'GP':
+            group += trainer_files      # read right after GP
         groups.append(group)
     groups.append([(n, p) for n, p in pal_scores]+[(n, p) for n, p in ntsc_scores])
     files = [f for g in groups for f in g]
@@ -308,6 +340,8 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
                    'music_speed_report': 'build/candidate12/release/build-report.json'},
         'limits': ['Simulator-verified patches; native qualification separate.',
                    'No physical hardware certification.']}
+    if trainer:
+        report['trainer'] = trainer_info
     (out/'manifest.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps({k: report[k] for k in ('disk', 'disk_sha256', 'files', 'blocks_used', 'blocks_free')}, indent=2))
     return report
@@ -373,6 +407,8 @@ def write_d64(disk, groups, interleave=10, dir_interleave=2):
     chain, sector = [], 1
     for _ in range(-(-len(entries)//8)):
         chain.append(sector)
+        if len(chain) == 18:
+            break                       # track 18 is full
         sector = (sector+dir_interleave) % 19
         while sector == 0 or sector in chain:
             sector = (sector+1) % 19
@@ -413,7 +449,7 @@ def build_menu(out):
     return labels(folder/'menu.labels')
 
 
-def setup_asm(boot_name, tables, variant_vars, parts, ntsc_meta, runtime_template):
+def setup_asm(boot_name, tables, variant_vars, parts, ntsc_meta, runtime_template, hook=None, options=None):
     def data(label, payload):
         rows = [payload[i:i+16] for i in range(0, len(payload), 16)]
         return label+':\n'+''.join('!byte '+','.join('$%02x' % b for b in row)+'\n' for row in rows)
@@ -439,10 +475,20 @@ def setup_asm(boot_name, tables, variant_vars, parts, ntsc_meta, runtime_templat
     src += copy('CodeA', PART_A, len(parts['A']))
     src += copy('CodeB', PART_B, len(parts['B']))
     src += copy('CodeC', PART_C, len(parts['C']))
+    if hook:
+        src += '    lda $%04x\n    bpl NoTrainer\n    sta $%04x\n' % (options, runtime_template(T.OPTIONS))
+        src += copy('HookE', T.HOOK_E, len(hook[0]))+copy('HookF', T.HOOK_F, len(hook[1]))
+        src += '    lda #$%02x\n    sta $%04x\n' % (T.TRAINER_NAMES['pal'][0], runtime_template(T.NAME))
+        src += '    ldx #$%02x\n    lda $%04x\n    cmp #$4e\n    bne +\n    ldx #$%02x\n+   stx $%04x\n' % (
+            T.TRAINER_NAMES['pal'][1], boot_name, T.TRAINER_NAMES['ntsc'][1], runtime_template(T.NAME+1))
+        src += '    lda #$%02x\n    sta $%04x\n    lda #$%02x\n    sta $%04x\nNoTrainer:\n' % (
+            T.HOOK_E & 255, runtime_template(CALL_SITE+1), T.HOOK_E >> 8, runtime_template(CALL_SITE+2))
     src += '    sei\n    lda $02a6\n    jmp $0904\n'
     src += 'Stage: !fill 47,0\n'
     src += data('VarPB', stage['PB'])+data('VarPX', stage['PX'])+data('VarNB', stage['NB'])
     src += data('NtscMeta', ntsc_meta)
+    if hook:
+        src += data('HookE', hook[0])+data('HookF', hook[1])
     src += data('CodeA', parts['A'])+data('CodeB', parts['B'])+data('CodeC', parts['C'])
     return src
 
@@ -454,5 +500,6 @@ if __name__ == '__main__':
     p.add_argument('--revision', default='13')
     p.add_argument('--dir-interleave', type=int, default=2)
     p.add_argument('--interleave', type=int, default=10)
+    p.add_argument('--trainer', action='store_true', help='kit menu and race trainers (candidate14)')
     a = p.parse_args()
-    main(a.out_root, a.dist_root, a.revision, a.dir_interleave, a.interleave)
+    main(a.out_root, a.dist_root, a.revision, a.dir_interleave, a.interleave, a.trainer)
