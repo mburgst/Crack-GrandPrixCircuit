@@ -27,6 +27,8 @@
     {"type": "choice", "id": "music", "text": "INTRO MUSIC SPEED", "key": "M", "choices": ["PAL", "NTSC"], "store": {"addr": "0xc004"},
      "help": "PAL COMPUTERS ONLY, PAL IS ORIGINAL"},
     {"type": "space"},
+    {"type": "action", "id": "docs", "text": "GAME INSTRUCTIONS", "key": "D", "return": 3,
+     "help": "HOW TO PLAY, KEYS, PIT STOP, TRAINERS"},
     {"type": "start", "id": "start", "text": "START GAME", "key": "F1", "return": 0, "cursor": true,
      "help": "JOYSTICK IN PORT 2 OR KEYBOARD"}
   ]

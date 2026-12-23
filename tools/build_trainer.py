@@ -7,12 +7,13 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 
+import guide_text
+from kickass import assemble
+
 ROOT = Path(__file__).resolve().parents[1]
-ACME = ROOT/'third_party/acme/acme.exe'
 KIT = Path(os.environ.get('TRAINER_MENU_KIT', ROOT.parent/'TrainerMenuKit'))
 OPTIONS = 0x077a                 # resident option byte, bit 7 = trainers on
 NAME = 0x077b                    # resident trainer file name (zero terminated)
@@ -58,42 +59,31 @@ def locate(load, data):
     return out
 
 
-def acme(work, source, output, fmt='plain'):
-    result = subprocess.run([str(ACME), '-f', fmt, '-o', output, '-l', Path(output).stem+'.labels', source],
-                            cwd=work, capture_output=True, text=True, timeout=120)
-    assert result.returncode == 0, result.stdout+result.stderr
-    return {n: int(v, 16) for n, v in re.findall(r'(?m)^\s*(\w+)\s*=\s*\$([0-9a-fA-F]+)',
-                                                 (work/(Path(output).stem+'.labels')).read_text())}
-
-
 def race_trainer(out, region, gp):
     """Return (prg bytes, symbols) of the trainer for one regional GP file (with load address)."""
     work = Path(out)/'trainer'/region
     work.mkdir(parents=True, exist_ok=True)
     symbols = locate(gp[0] | gp[1] << 8, gp[2:])
     symbols['Opts'] = OPTIONS
-    (work/'trainer-symbols.inc').write_text(''.join('%s = $%0*x\n' % (k, 2 if v < 256 else 4, v)
+    (work/'trainer-symbols.asm').write_text(''.join('.label %s = $%0*x\n' % (k, 2 if v < 256 else 4, v)
                                                     for k, v in sorted(symbols.items())))
-    shutil.copyfile(ROOT/'src/trainer/trainer.asm', work/'trainer.asm')
-    code = acme(work, 'trainer.asm', 'trainer.prg', 'cbm')
-    return (work/'trainer.prg').read_bytes(), {**symbols, **{k: v for k, v in code.items() if 0x9dc0 <= v <= 0x9f88}}
+    prg, code = assemble(ROOT/'src/trainer/trainer.asm', work/'trainer.prg', [work], prg=True)
+    return prg, {**symbols, **{k: v for k, v in code.items() if 0x9dc0 <= v <= 0x9f88}}
 
 
 def loader_hook(out, my_load, file_name, load_raw, near_rts, install=0x9dc0):
     work = Path(out)/'trainer'
     work.mkdir(parents=True, exist_ok=True)
-    (work/'hook.asm').write_text(
-        'MyLoad=$%04x\nFileName=$%04x\nKrillLoadRaw=$%04x\nTrainerName=$%04x\nNearRtsC=$%04x\nHookE=$%04x\n'
-        'HookF=$%04x\nInstall=$%04x\n* = $4000\n' % (my_load, file_name, load_raw, NAME, near_rts, HOOK_E, HOOK_F, install)
-        + (ROOT/'src/trainer/loader-hook.asm').read_text())
-    lab = acme(work, 'hook.asm', 'hook.bin')
-    blob = (work/'hook.bin').read_bytes()
+    values = dict(MyLoad=my_load, FileName=file_name, KrillLoadRaw=load_raw, TrainerName=NAME, NearRtsC=near_rts,
+                  HookE=HOOK_E, HookF=HOOK_F, Install=install)
+    (work/'hook-symbols.asm').write_text(''.join('.label %s = $%04x\n' % item for item in values.items()))
+    blob, lab = assemble(ROOT/'src/trainer/loader-hook.asm', work/'hook.bin', [work])
     size_e, size_f = lab['HookEEnd']-HOOK_E, lab['HookFEnd']-HOOK_F
     return blob[:size_e], blob[size_e:size_e+size_f]
 
 
-def boot_menu(out):
-    """Return (BOOT prg path, labels with BootstrapName / TrainerOpts)."""
+def boot_menu(out, packer):
+    """Return (packed BOOT prg path, labels with BootstrapName / TrainerOpts)."""
     work = Path(out)/'trainer'/'menu'
     work.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, str(KIT/'tools/build_menu.py'), str(ROOT/'src/trainer/gpc_menu.json'), str(work)],
@@ -101,10 +91,13 @@ def boot_menu(out):
     report = json.loads((work/'report.json').read_text())['labels']
     items = json.loads((ROOT/'src/trainer/gpc_menu.json').read_text())['items']
     music = next(i for i, it in enumerate(items) if it.get('id') == 'music')
-    (work/'kit-labels.inc').write_text('KitGated = %s\nKitDefault = %s\nMUSIC_ITEM = %d\n'
+    (work/'kit-labels.asm').write_text('.label KitGated = %s\n.label KitDefault = %s\n.const MUSIC_ITEM = %d\n'
                                        % (report['it_gated'], report['it_def'], music))
-    shutil.copyfile(ROOT/'src/trainer/boot-menu.asm', work/'boot-menu.asm')
-    lab = acme(work, 'boot-menu.asm', 'boot.prg', 'cbm')
+    guide = guide_text.write(ROOT/'src/trainer/guide.txt', work, packed=False)
+    _, lab = assemble(ROOT/'src/trainer/boot-menu.asm', work/'boot-plain.prg', [work, ROOT/'src/trainer'], prg=True)
+    subprocess.run([str(packer), '--sfx', str(0x0900), '--01', '55', '--cli', '-o', str(work/'boot.prg'),
+                    str(work/'boot-plain.prg')], check=True, capture_output=True, text=True, timeout=120)
     lab.update({'Kit_'+k: int(v[1:], 16) for k, v in report.items()})
     assert lab['TrainerOpts'] == 0xc003 and lab['MusicChoice'] == 0xc004
+    lab['guide_info'] = guide
     return work/'boot.prg', lab

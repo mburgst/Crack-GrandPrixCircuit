@@ -251,7 +251,7 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     hook = None
     trainer_files, trainer_info = [], {}
     if trainer:
-        boot_prg, menu_labels = T.boot_menu(out)
+        boot_prg, menu_labels = T.boot_menu(out, packer)
         hook = T.loader_hook(out, pl['MyLoad'], adapter['FileName'], symbols['loadraw'], pl['PartCEnd']-1)
         assert PART_C+len(parts['C']) == T.HOOK_E and PART_B+len(parts['B']) == T.HOOK_F
         assert not any(boot[runtime(T.NAME):runtime(T.NAME)+3]) and not any(boot[runtime(T.OPTIONS):runtime(0x780)])
@@ -500,6 +500,6 @@ if __name__ == '__main__':
     p.add_argument('--revision', default='13')
     p.add_argument('--dir-interleave', type=int, default=2)
     p.add_argument('--interleave', type=int, default=10)
-    p.add_argument('--trainer', action='store_true', help='kit menu and race trainers (candidate14)')
+    p.add_argument('--trainer', action='store_true', help='kit menu, instructions and race trainers (since candidate14)')
     a = p.parse_args()
     main(a.out_root, a.dist_root, a.revision, a.dir_interleave, a.interleave, a.trainer)

@@ -12,7 +12,7 @@ from PIL import Image
 from race_driver import ROOT, Race
 
 GAMETYPE = 'P1'                 # overlay of the game type screen
-W = ROOT/'build/universal-d64-c14'
+W = ROOT/'build/universal-d64-c15'
 
 
 def boot(r, menukeys, manifest, report):
@@ -83,7 +83,7 @@ def to_race(r, level, manifest, report, loop, practice=False):
         r.run(60000)
 
     names, pc = [], None
-    for i in range(40):
+    for i in range(120):            # half a second of host time each: loading takes longer on a busy computer
         got, pc = r.loads(.5, (loop,))
         names += got
         if pc:

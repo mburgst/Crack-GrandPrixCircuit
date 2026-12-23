@@ -3,7 +3,7 @@ import json
 import sys
 from race_driver import ROOT, Race
 region, *plan = [a for a in sys.argv[1:] if a != '--past']            # e.g. 8 I:10 I+J:30
-SPIN = json.loads((ROOT/'build/universal-d64-c14/manifest.json').read_text())['trainer'][region]['symbols']['Spin']
+SPIN = json.loads((ROOT/'build/universal-d64-c15/manifest.json').read_text())['trainer'][region]['symbols']['Spin']
 C = ROOT/'analysis/trainer/cold'/(region+'-on5')
 with Race(region, ROOT/'analysis/trainer/effects'/('probe-%s-%s' % (region, '_'.join(plan).replace(':', '.'))), C/'working.d64', C/'race.vsf') as r:
     for k in plan[0]:

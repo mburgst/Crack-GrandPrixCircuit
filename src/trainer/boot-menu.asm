@@ -1,13 +1,21 @@
-; BOOT of the universal D64 with the shared TrainerMenuKit menu.
-; The menu runs once from the BOOT file itself. The part at $c000 survives the
-; KERNAL load of UB, which reads BootstrapName (variant) and TrainerOpts.
-; KIT_INC / KIT_BIN / KIT_GATED / KIT_DEFAULT are supplied by the build.
-!source "trainer-menu.inc"
-!source "kit-labels.inc"
+.encoding "petscii_upper"
+// BOOT of the universal D64 with the shared TrainerMenuKit menu.
+// The menu runs once from the BOOT file itself. The part at $c000 survives the
+// KERNAL load of UB, which reads BootstrapName (variant) and TrainerOpts.
+// Key D shows the game instructions (guide.txt) and returns to the menu.
+// The build packs this program with Dali; it unpacks itself to $0801 again.
+#import "trainer-menu-symbols.asm"
+#import "kit-labels.asm"
+#import "guide-config.asm"
+.const GUIDE_SCREEN = $0400     // same screen and colours as the menu
+.const GUIDE_COLOR_TITLE = 1
+.const GUIDE_COLOR_LINE = 6
+.const GUIDE_COLOR_HEAD = 14
+.const GUIDE_COLOR_TEXT = 15
 * = $0801
-!byte $0b,$08,$0a,$00,$9e
-!text "2304"
-!byte 0,0,0
+.byte $0b, $08, $0a, $00, $9e
+.text "2304"
+.byte 0, 0, 0
 * = $0900
     ldx #0
 CopyResident:
@@ -17,20 +25,27 @@ CopyResident:
     bne CopyResident
     lda $02a6
     bne ShowMenu
-    lda #2                  ; NTSC computer: the row shows NTSC and is read-only
+    lda #2                  // NTSC computer: the row shows NTSC and is read-only
     sta KitGated+MUSIC_ITEM
     lda #1
     sta KitDefault+MUSIC_ITEM
 ShowMenu:
     jsr TM_COLD
+MenuDone:
+    cmp #TM_RET_DOCS
+    bne Start
+    jsr guide_show
+    jsr TM_RESUME
+    jmp MenuDone
+Start:
     jmp $c000
 
-!align 255,0
+.fill $0a00-*, $ea         // fill to the next page
 ResidentSource:
-!pseudopc $c000 {
+.pseudopc $c000 {
     jmp Selected
-TrainerOpts: !byte 0        ; $c003: bit 7 = trainers on, bits 0-5 = keys 4-9
-MusicChoice: !byte 0        ; $c004: 0 PAL, 1 NTSC speed
+TrainerOpts: .byte 0        // $c003: bit 7 = trainers on, bits 0-5 = keys 4-9
+MusicChoice: .byte 0        // $c004: 0 PAL, 1 NTSC speed
 Selected:
     lda $ba
     cmp #8
@@ -39,12 +54,12 @@ Selected:
 HaveDevice:
     sta ActiveDevice
     lda $02a6
-    beq SetName             ; "NB"
+    beq SetName             // "NB"
     lda #$50
     sta BootstrapName
     ldx MusicChoice
     beq SetName
-    lda #$58                ; "PX"
+    lda #$58                // "PX"
     sta BootstrapName+1
 SetName:
     ldx #0
@@ -80,17 +95,23 @@ RetryWait:
     jsr $ffe4
     cmp #$0d
     bne RetryWait
-    jmp LoadBootstrap       ; region, speed, trainers and device are kept
-ActiveDevice:  !byte 8
-BootstrapName: !text "NB"
-UbName:        !text "UB"
-RetryText:     !byte 13
-               !text "?LOAD ERROR - RETURN TO RETRY",13,0
-LoadingText:   !byte $93,$05,13
-               !text "LOADING GRAND PRIX CIRCUIT",0
+    jmp LoadBootstrap       // region, speed, trainers and device are kept
+ActiveDevice: .byte 8
+BootstrapName: .text "NB"
+UbName: .text "UB"
+RetryText: .byte 13
+               .text "?LOAD ERROR - RETURN TO RETRY"
+               .byte 13, 0
+LoadingText: .byte $93, $05, 13
+               .text "LOADING GRAND PRIX CIRCUIT"
+               .byte 0
 ResidentEnd:
-!if ResidentEnd > $c100 { !error "resident menu part exceeds one page" }
+.errorif ResidentEnd > $c100, "resident menu part exceeds one page"
 }
-!if * > TM_BASE { !error "boot code overlaps the menu" }
-!fill TM_BASE-*,0
-!binary "trainer-menu.bin"
+.errorif * > TM_BASE, "boot code overlaps the menu"
+.fill TM_BASE-*, 0
+.import binary "trainer-menu.bin"
+#import "guide-reader.asm"
+#import "guide-tables.asm"
+#import "guide-text1.asm"
+#import "guide-text2.asm"

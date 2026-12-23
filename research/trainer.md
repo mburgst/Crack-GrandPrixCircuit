@@ -1,7 +1,15 @@
-# Race trainer (candidate14)
+# Race trainer (since candidate14) and instructions (candidate15)
 
 One D64 for PAL and NTSC as in candidate13, plus a TrainerMenuKit menu and a race
-trainer. 138 files, 658 blocks, 6 free.
+trainer. 138 files, 658 blocks, 6 free (candidate15: 661 blocks, 3 free).
+
+candidate15 adds the game instructions on key D (`src/trainer/guide.txt`, six pages) and
+changes only the file BOOT: the reader (`guide-reader.asm`) and the text are appended to the
+menu and the whole program is packed with Dali (8037 to 4397 bytes). It unpacks itself to
+`$0801` again. UB, trainers, hook and game files are those of candidate14.
+
+`src/trainer/` is KickAssembler source since candidate15. Rebuilding candidate14 with it
+gave the published disk byte for byte.
 
 ## How it is attached
 
@@ -48,10 +56,11 @@ road. After 17 the original puts the car back on the road; the trainers leave th
 
 `tests/trainer/run_all.py boot`, then `race` and `loader`. Everything runs in hidden
 VICE x64sc with true drive emulation and is controlled by keyboard and joystick only.
-Results for disk `41792ae0...` on PAL and NTSC:
+Results for candidate15, disk `db2e200a...`, on PAL and NTSC:
 
 | Test | Result |
 |------|--------|
+| Instructions: all six pages compared with the text file, forward and back by keyboard, four ways back to the menu, menu choices kept, game starts | pass |
 | Cold boot, menu, Pro level, race with trainers on and off (PAL also with NTSC music) | pass |
 | Keys 4-9: on, off, no repeat while held, border flash | pass |
 | Same driving: wrecked without key 4, no damage with key 4 | pass |
@@ -62,6 +71,9 @@ Results for disk `41792ae0...` on PAL and NTSC:
 | Qualifying, race, back to the menus, next race: trainer and choices still there | pass |
 | All 42 game files through the game's loader (PAL, PAL with NTSC music, NTSC; trainers on for PAL and NTSC) | exact |
 | Saving a championship, trainers on and off | written, same contents as candidate13 |
+
+The instruction pages were turned by keyboard here; the same reader was also tested with a
+joystick in the Space Taxi menu.
 
 Not tested: real hardware, a complete championship, a pit stop with trainers on, saving
 a lap record after a finished race, 1581.

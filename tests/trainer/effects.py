@@ -11,7 +11,7 @@ from joystick_snapshot import set_joystick
 region, scenario = sys.argv[1:3]
 C = ROOT/'analysis/trainer/cold'/(region+'-on5')
 out = ROOT/'analysis/trainer/effects'/(region+'-'+scenario.replace(':', '-'))
-W = json.loads((ROOT/'build/universal-d64-c14/manifest.json').read_text())
+W = json.loads((ROOT/'build/universal-d64-c15/manifest.json').read_text())
 S = W['trainer'][region]['symbols']
 name, _, mode = scenario.partition(':')
 BIT = {'4': 1, '5': 2, '6': 4, '7': 8, '8': 16, '9': 32}

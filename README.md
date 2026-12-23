@@ -8,15 +8,18 @@ data works on 1541 and 1581.
 
 No other group's crack, patch, trainer or asset was used.
 
+![Trainer menu](docs/trainer-menu.png)
+
 ## Releases
 
-Current release: **candidate14** (2026-12-22): one D64 for PAL and NTSC, with a
-trainer menu. Everything is off by default; then the game runs as in candidate13.
+Current release: **candidate15** (2026-12-22): one D64 for PAL and NTSC, with a
+trainer menu and game instructions (key D). Everything is off by default; then the game runs as in candidate13.
 
 | Disk | Use |
 |------|-----|
-| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate14.d64` | 1541: runs the original PAL or NTSC game, picked automatically, with trainer menu |
-| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate13.d64` | The same without trainers |
+| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate15.d64` | 1541: runs the original PAL or NTSC game, picked automatically, with trainer menu and instructions |
+| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate14.d64` | The same without instructions |
+| `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate13.d64` | The same without trainer menu |
 | `dist/GrandPrixCircuit-Krill-Dali-Universal-music-choice-candidate12.d81` | 1581: picks the original PAL or NTSC game automatically (no trainers) |
 | `dist/GrandPrixCircuit-Krill-Dali-PAL-music-choice-candidate12.d64` | Previous release: 1541 on PAL |
 | `dist/GrandPrixCircuit-Krill-Dali-NTSC-original-candidate12.d64` | Previous release: 1541 on NTSC |
@@ -26,11 +29,12 @@ trainer menu. Everything is off by default; then the game runs as in candidate13
 **Start:** `LOAD"*",8,1` and `RUN`. Use writable copies so scores and championship
 data can be saved.
 
-The menu (candidate14) starts the game with RETURN or F1. On PAL the row "Music" picks
+The menu starts the game with RETURN or F1. D shows the instructions: six pages with
+race types, levels, cars, controls, pit stop, keys, saving and trainers. On PAL the row "Music" picks
 the speed of the intro music, original PAL or NTSC tempo and pitch (key M). On
 candidate12/13 this is a separate question: Return/1/F1 for PAL, 2/F3 for NTSC.
 
-### Trainers (candidate14)
+### Trainers (since candidate14)
 
 Set "Trainers" to on (key T) in the menu. Each trainer can be preset there and
 switched at any time during a race with the same key. The border flashes green for on
@@ -77,6 +81,8 @@ Full release notes: [`README.txt`](README.txt) and `README-candidate*.txt`.
   (`research/universal-d64.md`).
 - candidate14: trainer menu (shared `TrainerMenuKit`) and a small race trainer that is
   loaded behind the race program only when trainers are on (`research/trainer.md`).
+- candidate15: game instructions in the menu. The boot program is now packed with Dali,
+  so they fit on the disk (3 blocks free).
 - All three SID voices, digis, waveforms and ADSR stay original. The experimental
   8580 three-voice variants (candidate05/06) are withdrawn.
 
@@ -95,11 +101,13 @@ checks, IRQ capture, loader/Dali, saver, game inputs, intro helper and the candi
 images under `build/candidate12`. `Build.cmd --use-qualified-extraction` reuses a
 hash-checked extraction. `VERIFY.cmd` audits the candidate12 payloads.
 
-The candidate14 disk is built from the candidate12 inputs. It needs `../TrainerMenuKit`
-and 64tass:
+The candidate15 disk is built from the candidate12 inputs. It needs
+[`../TrainerMenuKit`](https://github.com/mburgst/TrainerMenuKit), Java and KickAssembler 5
+(`KICKASS` and `JAVA` override the default paths). Trainer, menu and instructions are
+KickAssembler source; loader, patcher and saver use the pinned ACME and cc65:
 
 ```bat
-python tools/build_universal_d64.py --trainer --revision 14 --out-root build/universal-d64-c14 --dist-root build/universal-d64-c14/dist
+python tools/build_universal_d64.py --trainer --revision 15 --out-root build/universal-d64-c15 --dist-root build/universal-d64-c15/dist
 ```
 
 **The original disk images are not part of this repository.** Place your own copies
@@ -113,7 +121,8 @@ are listed in `original/SOURCE_PROVENANCE.json`.
 | `src/loader/` | Boot, universal PAL/NTSC boot, game adapter, music speed menu |
 | `src/score/` | Score/championship saver |
 | `src/universal/` | Patcher for the universal PAL/NTSC D64 |
-| `src/trainer/` | Trainer menu configuration, loader hook and race trainer |
+| `src/trainer/` | Trainer menu configuration, instructions and their reader, loader hook, race trainer |
+| `docs/` | Pictures for this page |
 | `tools/` | Python build, extraction, packaging and qualification tools |
 | `tests/` | Audio, music speed, score, three-voice, universal-D64 and trainer tests |
 | `third_party/` | Pinned ACME, cc65 and Krill r194 with provenance |
@@ -127,7 +136,7 @@ are listed in `original/SOURCE_PROVENANCE.json`.
 - Original game: Accolade, 1988.
 - Loader: Krill's loader r194 by Gunnar Ruthenberg (<https://csdb.dk/release/?id=226124>).
 - Packer: Dali by Tobias Bindhammer, based on Salvador by Emmanuel Marty.
-- Assembler: ACME, cc65. Third-party tools keep their own licenses under `third_party/`.
+- Assembler: KickAssembler, ACME, cc65. Third-party tools keep their own licenses under `third_party/`.
 
 This repository contains no license grant for the original game. It is a
 preservation and hobby project.
