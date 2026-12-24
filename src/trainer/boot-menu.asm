@@ -3,6 +3,7 @@
 // The menu runs once from the BOOT file itself. The part at $c000 survives the
 // KERNAL load of UB, which reads BootstrapName (variant) and TrainerOpts.
 // Key D shows the game instructions (guide.txt) and returns to the menu.
+// Key C clears the best lap tables on disk after a Y confirmation (reset-records.asm).
 // The build packs this program with Dali; it unpacks itself to $0801 again.
 #import "trainer-menu-symbols.asm"
 #import "kit-labels.asm"
@@ -33,8 +34,14 @@ ShowMenu:
     jsr TM_COLD
 MenuDone:
     cmp #TM_RET_DOCS
-    bne Start
+    bne NotDocs
     jsr guide_show
+    jmp Resume
+NotDocs:
+    cmp #TM_RET_RECORDS
+    bne Start
+    jsr reset_records
+Resume:
     jsr TM_RESUME
     jmp MenuDone
 Start:
@@ -115,3 +122,4 @@ ResidentEnd:
 #import "guide-tables.asm"
 #import "guide-text1.asm"
 #import "guide-text2.asm"
+#import "reset-records.asm"

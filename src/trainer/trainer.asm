@@ -10,12 +10,12 @@
 // Opts is one resident byte, so key presses in a race also hold for later races.
 #import "trainer-symbols.asm"
 
-.const OPT_DAMAGE = $01 // key 4
-.const OPT_ENGINE = $02 // key 5
-.const OPT_SPIN = $04   // key 6
-.const OPT_GEARS = $08  // key 7
-.const OPT_TURBO = $10  // key 8
-.const OPT_PILOT = $20  // key 9
+.const OPT_DAMAGE = $01 // F1
+.const OPT_ENGINE = $02 // F3
+.const OPT_SPIN = $04   // F5
+.const OPT_GEARS = $08  // F7
+.const OPT_TURBO = $10  // SPACE
+.const OPT_PILOT = $20  // RETURN
 .label PTR = $e4        // inside the loader zero page the adapter saves
 .const FLASH_ON = 5
 .const FLASH_OFF = 2
@@ -23,6 +23,9 @@
 
 * = $9dc0
 // Called by the resident loader hook with the loader zero page still saved.
+// Its first two bytes are reused as GameRow0 scratch once the hooks are set.
+.label SaveX = Install
+.label Row0 = Install+1
 Install:
     ldx #0
 !entry:
@@ -61,6 +64,12 @@ Hooks:
     .byte $20, <Heat, >Heat, $ea
     .word SpinStart
     .byte $20, <Spin, >Spin, $ea
+    .word FKeysRead
+    .byte $20, <GameRow0, >GameRow0, FKeysRead3
+    .word PauseRead
+    .byte $20, <GameRow0, >GameRow0, $29
+    .word SpaceRead
+    .byte $a9, $ff, $ea, $25         // SPACE no longer doubles as fire
 HooksEnd:
 
 // ------------------------------------------------ once per race loop pass
@@ -117,7 +126,12 @@ Frame:
 !run:
     jmp RaceStep
 
-// ------------------------------------------------ keys 4-9, every frame IRQ
+// ------------------------------------------------ trainer keys, every frame IRQ
+// F1 no damage, F3 engine, F5 no spin, F7 automatic gears, SPACE turbo,
+// RETURN autopilot. With the trainer loaded the game's own F3 (music) and
+// F7 (pause) move to T and P (GameRow0 below), and SPACE no longer acts as
+// the fire button for gear changes. To change the keys, edit KeyRow/KeyCol:
+// entries 0-5 are the trainers (bits in KeyBit), 6 and 7 stand in for F7/F3.
 Keys:
     lda Flash
     beq !scan+
@@ -126,38 +140,15 @@ Keys:
     lda #0
     sta $d020
 !scan:
-    lda #$e1                // rows 1-4 together
-    sta $dc00
-    lda $dc01
-    and #$09
-    cmp #$09
-    beq !none+
-    lda #$ff                // a joystick in port 2 also pulls rows low
-    sta $dc00
-    lda $dc00
-    ora #$e0
-    sta StickRows
-    lda $dc01
-    sta StickCols
     ldx #5
 !next:
-    lda KeyRow,x
-    sta $dc00
-    lda $dc01
-    and KeyCol,x
-    bne !miss+
-    lda StickRows
-    cmp #$ff
-    beq !hit+
-    cmp KeyRow,x
-    beq !hit+
-    lda StickCols           // low without our row: another row's key
-    and KeyCol,x
-    bne !hit+
-!miss:
+    jsr Down
+    bcc !hit+
     dex
     bpl !next-
-    bmi !done+
+    inx                     // X = 0: no key, release the latch
+    stx Latch
+    beq !done+
 !hit:
     lda Latch
     bne !done+
@@ -165,6 +156,7 @@ Keys:
     ldy #FLASH_ON
     lda Opts
     eor KeyBit,x
+    ora #$40                // bit 6: a trainer key was used, no lap records
     sta Opts
     and KeyBit,x
     bne !color+
@@ -173,18 +165,66 @@ Keys:
     sty $d020
     lda #FLASH_TIME
     sta Flash
-    bne !done+
-!none:
-    lda #0
-    sta Latch
 !done:
     lda #0                  // replaced: lda #0, sta CtrlHeld
     sta CtrlHeld
     rts
 
-KeyRow: .byte $fd, $fb, $fb, $f7, $f7, $ef  // 4 5 6 7 8 9
-KeyCol: .byte $08, $01, $08, $01, $08, $01
-KeyBit: .byte OPT_DAMAGE, OPT_ENGINE, OPT_SPIN, OPT_GEARS, OPT_TURBO, OPT_PILOT
+// Key X down? Carry clear = down. A joystick in port 2 pulls rows low, one in
+// port 1 pulls columns low: a column that is low without any selected row only
+// counts if the stick pulls the key's own row.
+Down:
+    lda #$ff
+    sta $dc00
+    lda KeyCol,x
+    and $dc01
+    bne !row+
+    lda KeyRow,x
+    eor #$ff
+    and $dc00
+    bne !out+
+!row:
+    lda KeyRow,x
+    sta $dc00
+    lda KeyCol,x
+    and $dc01
+!out:
+    cmp #1
+    rts
+
+//              F1    F3    F5    F7    SPACE RETURN P     T
+KeyRow:   .byte $fe,  $fe,  $fe,  $fe,  $7f,  $fe,   $df,  $fb
+KeyCol:   .byte $10,  $20,  $40,  $08,  $10,  $02,   $02,  $40
+KeyBit:   .byte OPT_DAMAGE, OPT_ENGINE, OPT_SPIN, OPT_GEARS, OPT_TURBO, OPT_PILOT
+GameBit:  .byte $f7, $df    // P clears F7 (bit 3), T clears F3 (bit 5)
+
+// ------------------------------------------------ the game's own F3/F7 reads
+// Replaces LDA $DC01 (row 0 selected) in the race key scan and in the pause
+// loop: F3 and F7 read as released, P stands in for F7, T for F3.
+GameRow0:
+    php                     // the pause loop runs with the IRQ on
+    sei
+    stx SaveX
+    lda $dc01
+    ora #$28
+    sta Row0
+    ldx #7
+!next:
+    jsr Down
+    bcs !miss+
+    lda Row0
+    and GameBit-6,x
+    sta Row0
+!miss:
+    dex
+    cpx #6
+    bcs !next-
+    lda #$fe
+    sta $dc00
+    ldx SaveX
+    plp
+    lda Row0                // the caller tests it with AND
+    rts
 
 // ------------------------------------------------ effects
 Damage:                     // replaces ldx LevelDamage; beq rts
@@ -235,7 +275,5 @@ GearsOn: .byte 0
 TurboOn: .byte 0
 Flash: .byte 0
 Latch: .byte 0
-StickRows: .byte 0
-StickCols: .byte 0
 TrainerEnd:
 .errorif TrainerEnd > $9f88, "race trainer exceeds $9dc0-$9f87"

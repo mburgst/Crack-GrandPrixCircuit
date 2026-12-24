@@ -77,13 +77,16 @@ You return to the race by yourself.
 F1    demo           F3  music on/off
 F7    pause          D   gear display
 M     map            S   race info
+With TRAINERS on: P pause, T music.
 C     records (when choosing a track)
 1-3   pick car and go (same screen)
 UP ARROW KEY   race again, same setup
 <- OR RUN/STOP leave the race
 
 # SAVING
-Good lap times are saved by the game.
+Good lap times are saved by the game,
+but not once a trainer was used. Menu
+key C clears all lap time tables.
 A championship can be saved and loaded
 on the results screen after each race.
 There is one saved game. PAL and NTSC
@@ -95,13 +98,14 @@ Turn on TRAINERS (T) in the menu. Then
 these keys work during a race. Border:
 green on, red off.
 
-4  No damage by crashes or off road
-5  Engine cannot blow
-6  No spin, the car only slides
-7  Automatic gears on every level
-8  Turbo: speed 220, automatic gears
-9  Autopilot steers, brakes, shifts
+F1     No damage by crash or off road
+F3     Engine cannot blow
+F5     No spin, the car only slides
+F7     Automatic gears on every level
+SPACE  Turbo: speed 220, auto gears
+RETURN Autopilot: steers and brakes
 
+P pauses, T switches the music.
 Choices stay for the next races.
 
 # HIDDEN KEYS OF THE ORIGINAL

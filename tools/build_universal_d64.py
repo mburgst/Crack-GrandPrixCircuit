@@ -256,6 +256,24 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
         assert PART_C+len(parts['C']) == T.HOOK_E and PART_B+len(parts['B']) == T.HOOK_F
         assert not any(boot[runtime(T.NAME):runtime(T.NAME)+3]) and not any(boot[runtime(T.OPTIONS):runtime(0x780)])
         assert VARS+9+len(parts['D']) <= T.OPTIONS
+        # Best lap tables are kept only without trainers. Each track's table is a score
+        # sector that starts with "HIGH"; a championship save starts with "TOUR". Once a
+        # menu trainer is chosen or a race trainer key was used ($077a bits 0-6), a write
+        # of a buffer whose byte 1 is "I" (read with Y=1, the track number) becomes a read, so
+        # the game's buffer gets the disk table back. The rewritten thunk is one byte shorter
+        # than the original; Y is set to 1 again after the load (the ABI accepts only track 1).
+        old_thunk = bytes.fromhex('a900f002a901488a489848a50448a50548a253a050205603b00e68850568850468a868aa'
+                                  '684c0060688505688504686868a9ff3860')
+        assert boot[runtime(0x4a1):runtime(TABLE)] == old_thunk
+        assert boot[runtime(0x306):runtime(0x30c)] == bytes.fromhex('4ca1044ca504')
+        new_thunk = bytes.fromhex('ad7a07' '0a' 'f006' 'b104' '4949' 'f005'      # ScoreWrite: gate
+                                  'a901' '2c' 'a900'                              # write / ScoreRead
+                                  '488a48a50448a50548' 'a253a050205603'           # save, load SP
+                                  '68850568850468aa68' 'a001'                     # restore, Y=1
+                                  'b003' '4c0060' 'a9ff60')                       # carry kept
+        assert len(new_thunk) <= TABLE-0x4a1, len(new_thunk)
+        boot[runtime(0x4a1):runtime(0x4a1)+len(new_thunk)] = new_thunk
+        boot[runtime(0x306):runtime(0x30c)] = bytes.fromhex('4cb0044ca104')
         for region in ('pal', 'ntsc'):
             data, info = T.race_trainer(out, region, source(region, 'GP')[1])
             path = out/'trainer'/region/'trainer.prg'

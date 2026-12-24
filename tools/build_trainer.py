@@ -40,6 +40,10 @@ SIGNATURES = {
                   {'AutoPilot': (1, 'word'), 'AutoSteer': (9, 'zp'), 'AutoSpeed': (11, 'zp'), 'AutoGears': (13, 'zp')}),
     'turbo': ('AD ?? ?? 49 01 8D ?? ?? F0 05 A9 DC 20 ?? ??', {'Turbo': (1, 'word'), 'SetSpeed': (13, 'word')}),
 }
+SIGNATURES['f keys'] = ('A9 FE 8D 00 DC AD 01 DC 85 ?? 29 08 D0 0E',
+                         {'FKeysRead': (5, 'here'), 'FKeysRead3': (8, 'byte')})
+SIGNATURES['pause'] = ('A9 FE 8D 00 DC AD 01 DC 29 08 D0', {'PauseRead': (5, 'here')})
+SIGNATURES['space fire'] = ('A9 7F 8D 00 DC AD 01 DC 25 ?? 29 10', {'SpaceRead': (5, 'here')})
 SIGNATURES['level gears'] = ('A2 02 AD ?? ?? 0D ?? ?? 85 ?? F0 02 A2 03',
                              {'LevelGears': (3, 'word'), 'DemoMode': (6, 'word'), 'GearsCheck': (9, 'zp')})
 

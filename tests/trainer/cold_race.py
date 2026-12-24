@@ -12,7 +12,7 @@ from PIL import Image
 from race_driver import ROOT, Race
 
 GAMETYPE = 'P1'                 # overlay of the game type screen
-W = ROOT/'build/universal-d64-c15'
+W = ROOT/('build/universal-d64-'+__import__('os').environ.get('GPC_BUILD','c15'))
 
 
 def boot(r, menukeys, manifest, report):
@@ -101,6 +101,8 @@ def to_race(r, level, manifest, report, loop, practice=False):
             if practice:
                 tap('LEFT_SHIFT', 'CURSOR_RIGHT')
             r.shot('gametype')
+        if 'GP' in names and not choosing():    # race program loaded: SPACE is a trainer key from here on
+            continue
         r.keys('SPACE')
         r.run(60000)
         r.keys()

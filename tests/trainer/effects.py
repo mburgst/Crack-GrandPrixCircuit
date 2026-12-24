@@ -9,12 +9,18 @@ from race_driver import ROOT, Race
 from joystick_snapshot import set_joystick
 
 region, scenario = sys.argv[1:3]
-C = ROOT/'analysis/trainer/cold'/(region+'-on5')
-out = ROOT/'analysis/trainer/effects'/(region+'-'+scenario.replace(':', '-'))
-W = json.loads((ROOT/'build/universal-d64-c15/manifest.json').read_text())
+C = ROOT/('analysis/trainer'+__import__('os').environ.get('GPC_EVIDENCE',''))/'cold'/(region+'-on5')
+out = ROOT/('analysis/trainer'+__import__('os').environ.get('GPC_EVIDENCE',''))/'effects'/(region+'-'+scenario.replace(':', '-'))
+W = json.loads((ROOT/('build/universal-d64-'+__import__('os').environ.get('GPC_BUILD','c15'))/'manifest.json').read_text())
 S = W['trainer'][region]['symbols']
 name, _, mode = scenario.partition(':')
 BIT = {'4': 1, '5': 2, '6': 4, '7': 8, '8': 16, '9': 32}
+# Race keys since candidate16 (menu hotkeys stay 4-9). Test labels keep the old names.
+RACE = {'4': 'F1', '5': 'F3', '6': 'F5', '7': 'F7', '8': 'SPACE', '9': 'RETURN'}
+NEW = 'GPC_BUILD' in __import__('os').environ and __import__('os').environ['GPC_BUILD'] >= 'c16'
+if not NEW:
+    RACE = {k: k for k in RACE}
+USED = 0x40 if NEW else 0          # bit 6: a trainer key was used
 rep = {'region': region, 'scenario': scenario, 'disk_sha256': W['disk_sha256'], 'steps': [], 'checks': {}}
 
 
@@ -55,23 +61,24 @@ def check(label, ok):
 with Race(region, out, ROOT/W['disk'], C/'race.vsf') as r:
     first = log(r, 'start')
     if name == 'keys':
+        r.run(400000)                       # let a border flash from the snapshot run out
         for k, bit in BIT.items():
             before = log(r, k+' before')
-            r.keys(k)
+            r.keys(RACE[k])
             on = flash(r, k+' down')
             r.run(400000)
             held = log(r, k+' held')
             r.keys()
             r.run(100000)
-            r.keys(k)
+            r.keys(RACE[k])
             off = flash(r, k+' again')
             r.run(100000)
             r.keys()
             r.run(200000)
             end = log(r, k+' released')
-            check(k+' switches on, green border', on['opts'] == before['opts'] | bit and on['border'] == 5)
+            check(k+' switches on, green border', on['opts'] == before['opts'] | bit | USED and on['border'] == 5)
             check(k+' does not repeat while held', held['opts'] == on['opts'])
-            check(k+' switches off, red border', off['opts'] == before['opts'] and off['border'] == 2)
+            check(k+' switches off, red border', off['opts'] == before['opts'] | USED and off['border'] == 2)
             check(k+' border black again', end['border'] == 0)
             if k == '7':
                 check('7 automatic gears', (before['gears'], held['gears'], end['gears']) == (0, 1, 0))
@@ -80,6 +87,30 @@ with Race(region, out, ROOT/W['disk'], C/'race.vsf') as r:
             if k == '9':
                 check('9 autopilot', (held['pilot'], held['steer'], held['pace'], held['gears']) == (1, 1, 1, 1)
                       and (end['pilot'], end['steer'], end['pace'], end['gears']) == (0, 0, 0, 0))
+    elif name == 'gamekeys':
+        # Since candidate16: with the trainer on, P pauses and T switches the music;
+        # F7 and F3 are trainer keys and no longer pause or switch the music.
+        def press(k, wait=200000):
+            r.keys(k); r.run(60000); r.keys(); r.run(wait)
+        music0 = r.byte(0xa0)
+        press('F3'); music_f3 = r.byte(0xa0)
+        press('F3')
+        press('T'); music_t = r.byte(0xa0)
+        press('T'); music_t2 = r.byte(0xa0)
+        rep['music'] = [music0, music_f3, music_t, music_t2]
+        check('F3 does not switch the music', music_f3 == music0)
+        check('T switches the music on and off', music_t != music0 and music_t2 == music0)
+        clock = r.v.memory(0x1a, 0x1e)
+        press('F7'); press('F7')
+        moved = r.v.memory(0x1a, 0x1e) != clock
+        check('F7 does not pause (race clock runs)', moved)
+        press('P', 400000)
+        paused = r.v.memory(0x1a, 0x1e); r.run(400000)
+        check('P pauses (race clock stands)', r.v.memory(0x1a, 0x1e) == paused)
+        r.shot('paused')
+        press('P', 400000)
+        running = r.v.memory(0x1a, 0x1e); r.run(400000)
+        check('P again resumes', r.v.memory(0x1a, 0x1e) != running)
     elif name == 'stick':
         seen = [(m, sum(stick(r, m, 16) & 16 == 0 for _ in range(4))) for m in (0, 1)]
         module = max(seen, key=lambda x: x[1])[0]       # the port the game reads
@@ -99,9 +130,9 @@ with Race(region, out, ROOT/W['disk'], C/'race.vsf') as r:
                 before = r.byte(S['Opts'])
                 stick(r, module, value)
                 r.run(25000)
-                r.keys(k)
+                r.keys(RACE[k])
                 r.run(30000)
-                if r.byte(S['Opts']) != before ^ bit:
+                if r.byte(S['Opts']) & ~USED != (before ^ bit) & ~USED:
                     bad.append([k, value, before, r.byte(S['Opts'])])
                 r.keys()
                 stick(r, module, 0)
@@ -114,7 +145,7 @@ with Race(region, out, ROOT/W['disk'], C/'race.vsf') as r:
         extra = {'crash': '4', 'engine': '5', 'spin': '6', 'pilot': 'Q'}[name]
         approach = iter((39, 41, 43, 45, 47, 37))
         for k in plan[0]+(extra if mode == 'on' else 'Q'):          # Q has no function: same timing
-            r.keys(k)
+            r.keys(RACE.get(k, k))
             r.run(30000)
             r.keys()
             r.run(30000)

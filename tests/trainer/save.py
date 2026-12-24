@@ -15,11 +15,11 @@ SHA = lambda b: hashlib.sha256(b).hexdigest()
 region, keys = sys.argv[1:3]
 keys = '' if keys == '-' else keys
 manifest = json.loads((cold.W/'manifest.json').read_text())
-out = ROOT/'analysis/trainer/save'/(region+('-on' if keys else '-off'))
+out = ROOT/('analysis/trainer'+__import__('os').environ.get('GPC_EVIDENCE',''))/'save'/(region+('-on' if keys else '-off'))
 rep = {'region': region, 'menu_keys': keys, 'disk_sha256': manifest['disk_sha256']}
 if keys:
     keys = 'T'
-C = ROOT/'analysis/trainer/cold'/(region+('-on5' if keys else '-off5'))     # cold boots up to the game type screen
+C = ROOT/('analysis/trainer'+__import__('os').environ.get('GPC_EVIDENCE',''))/'cold'/(region+('-on5' if keys else '-off5'))     # cold boots up to the game type screen
 # The NTSC slot already holds the initial standings, so the test starts from an empty slot.
 SLOT = b'HH' if region == 'pal' else b'\xc8H'
 raw = bytearray((ROOT/manifest['disk']).read_bytes())

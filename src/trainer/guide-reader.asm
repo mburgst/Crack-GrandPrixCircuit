@@ -1,4 +1,7 @@
 // Page reader for the game instructions in the trainer menu (KickAssembler).
+// Same controls in every crack: SPACE, CRSR, joystick right/down = next page,
+// SHIFT+CRSR, joystick left/up = previous page (both wrap around); RETURN, D,
+// RUN/STOP, left arrow or fire = back to the menu.
 // Call guide_show between two runs of the TrainerMenuKit menu, then TM_RESUME.
 // No KERNAL, no IRQ. $01, VIC, CIA and zero page are restored; the display is
 // left as it was on entry (the kit leaves it blanked).
@@ -76,13 +79,15 @@ guide_wait:
     cmp #G_NEXT
     bne !+
     inx
-    cpx #GUIDE_PAGES            // forward on the last page: back to the menu
-    beq guide_leave
+    cpx #GUIDE_PAGES            // forward on the last page: first page
     bne guide_turn
+    ldx #0
+    beq guide_turn
 !:  cmp #G_PREV
     bne !+
     dex
-    bmi guide_wait
+    bpl guide_turn
+    ldx #GUIDE_PAGES-1          // back on the first page: last page
 guide_turn:
     stx guide_page
     jmp guide_draw
@@ -125,7 +130,11 @@ guide_input:
     lsr                         // down
     bcc guide_next
     lsr                         // left
-    bcc guide_prev              // else right or fire
+    bcc guide_prev
+    lsr                         // right
+    bcc guide_next
+    lda #G_EXIT                 // fire: back to the menu
+    rts
 guide_next:
     lda #G_NEXT
     rts
@@ -174,7 +183,7 @@ guide_shifted:
 //                     CRSR>  CRSRv SPACE RETURN D    STOP  <-
 guide_key_row:    .byte $fe,  $fe,  $7f,  $fe,  $fb,  $7f,  $7f
 guide_key_col:    .byte $04,  $80,  $10,  $02,  $04,  $80,  $02
-guide_key_action: .byte G_NEXT, G_NEXT, G_NEXT, G_NEXT, G_EXIT, G_EXIT, G_EXIT
+guide_key_action: .byte G_NEXT, G_NEXT, G_NEXT, G_EXIT, G_EXIT, G_EXIT, G_EXIT
 
 // ---- draw one page: every cell is written once, nothing is cleared first ---
 guide_render:

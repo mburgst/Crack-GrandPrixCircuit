@@ -10,7 +10,7 @@ from pathlib import Path
 WIDTH, ROWS = 38, 20
 LINE, TITLE, HEAD, END, NEWLINE = 0xfb, 0xfc, 0xfd, 0xfe, 0xff
 FIRST, LAST = 0x41, 0xfa
-FOOTER = 'SPACE/FIRE NEXT   LEFT BACK   D MENU'
+FOOTER = 'LEFT/RIGHT PAGE  SPACE NEXT  FIRE MENU'
 
 
 def codes(text):

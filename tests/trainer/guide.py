@@ -8,7 +8,7 @@ import sys
 from race_driver import ROOT, Race
 import guide_text
 
-W = ROOT/'build/universal-d64-c15'
+W = ROOT/('build/universal-d64-'+__import__('os').environ.get('GPC_BUILD','c15'))
 
 
 def expected():
@@ -78,10 +78,13 @@ with Race(region, out, ROOT/manifest['disk']) as r:
     look(0)
     last = len(want)-1
     for n in range(1, last+1):
-        turn(n, ('SPACE', 'RETURN', 'CURSOR_RIGHT', 'CURSOR_DOWN')[n % 4])
+        turn(n, ('SPACE', 'CURSOR_RIGHT', 'CURSOR_DOWN')[n % 3])
     turn(last-1, 'LEFT_SHIFT', 'CURSOR_RIGHT')
     turn(last, 'SPACE')
-    leave('SPACE')                              # forward on the last page
+    turn(0, 'SPACE')                            # forward on the last page: first page
+    turn(last, 'LEFT_SHIFT', 'CURSOR_DOWN')     # back on the first page: last page
+    turn(0, 'CURSOR_RIGHT')
+    leave('RETURN')
     for k in ('D', 'RUN_STOP', 'LEFT_ARROW'):
         open_guide()
         look(0)

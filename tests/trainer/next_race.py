@@ -8,9 +8,9 @@ import sys
 from race_driver import ROOT, Race
 
 region = sys.argv[1]
-C = ROOT/'analysis/trainer/cold'/(region+'-on5')
-S = json.loads((ROOT/'build/universal-d64-c15/manifest.json').read_text())['trainer'][region]['symbols']
-out = ROOT/'analysis/trainer/next'/region
+C = ROOT/('analysis/trainer'+__import__('os').environ.get('GPC_EVIDENCE',''))/'cold'/(region+'-on5')
+S = json.loads((ROOT/('build/universal-d64-'+__import__('os').environ.get('GPC_BUILD','c15'))/'manifest.json').read_text())['trainer'][region]['symbols']
+out = ROOT/('analysis/trainer'+__import__('os').environ.get('GPC_EVIDENCE',''))/'next'/region
 rep = {'region': region, 'steps': []}
 with Race(region, out, C/'working.d64', C/'race.vsf') as r:
     r.go(.5)
