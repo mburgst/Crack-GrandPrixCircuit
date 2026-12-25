@@ -3,6 +3,16 @@
 Newest first. Older disks are in the Git history; the full release notes of
 candidate06 to candidate12 are in `README-candidate*.txt`.
 
+## candidate20 (2026-12-26): message on drives without Krill support
+
+- Krill's loader needs a drive that runs its drive code (1541, 1571, 1581, Ultimate,
+  Pi1541). On an SD2IEC the installer fails, and up to candidate19 the boot then only
+  showed a red border. Now it clears the screen and says which drives work. The message
+  sits in unused bytes of UB, so the disk layout is unchanged.
+- Menu title "ULTIMATE CANDIDATE 20".
+- Tests: new `tests/trainer/sd2iec_message.py` (PAL and NTSC, VICE bus-level file system
+  device). Boot group and loader group passed on the 1541, `drive_1581.py` on the 1581.
+
 ## candidate19 (2026-12-25): 1581 disk, developer keys lock the best laps
 
 - **D81 for the 1581** with the same files and directory order. The crash after

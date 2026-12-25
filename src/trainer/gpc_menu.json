@@ -6,7 +6,7 @@
   "sprite": "0x0340",
   "zp": "0xf7",
   "theme": "blue",
-  "title": ["GRAND PRIX CIRCUIT", "ULTIMATE CANDIDATE 19 - TRAINER MENU"],
+  "title": ["GRAND PRIX CIRCUIT", "ULTIMATE CANDIDATE 20 - TRAINER MENU"],
   "footer": "UP/DOWN SELECT  LEFT/RIGHT CHANGE  FIRE",
   "items": [
     {"type": "master", "id": "master", "text": "TRAINERS", "key": "T", "store": {"addr": "0xc003", "bit": "0x80"},

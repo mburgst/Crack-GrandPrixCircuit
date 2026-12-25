@@ -1,4 +1,4 @@
-# Grand Prix Circuit Ultimate (C64 crack, candidate19)
+# Grand Prix Circuit Ultimate (C64 crack, candidate20)
 
 A from-scratch crack of **Grand Prix Circuit** (Accolade, 1988) for the Commodore 64.
 Both the original PAL and NTSC versions are rebuilt from preservation captures and put
@@ -15,7 +15,8 @@ crack, patch, trainer or asset was used.
 - **Best lap tables are saved on the disk** only after races without trainers or the
   original's hidden developer keys, and can be cleared from the menu. Championship saves
   work as in the original.
-- **1541 and 1581**: the same game on a D64 and a D81.
+- **1541 and 1581**: the same game on a D64 and a D81. It needs a drive that runs Krill's
+  drive code (1541, 1571, 1581, Ultimate, Pi1541); on an SD2IEC the boot says so.
 - **Six-page instructions** in the menu: race types, levels, cars, controls, pit stop,
   keys, saving, trainers.
 - On PAL the intro music can play at the original PAL or the NTSC tempo.
@@ -25,9 +26,9 @@ crack, patch, trainer or asset was used.
 
 | File in `dist/` | Content |
 |------|---------|
-| `GrandPrixCircuit-Krill-Dali-Universal-candidate19.d64` | 1541, PAL and NTSC |
-| `GrandPrixCircuit-Krill-Dali-Universal-candidate19.d81` | 1581, PAL and NTSC, same files |
-| `GrandPrixCircuit-candidate19-SHA256SUMS.txt` | Checksums |
+| `GrandPrixCircuit-Krill-Dali-Universal-candidate20.d64` | 1541, PAL and NTSC |
+| `GrandPrixCircuit-Krill-Dali-Universal-candidate20.d81` | 1581, PAL and NTSC, same files |
+| `GrandPrixCircuit-candidate20-SHA256SUMS.txt` | Checksums |
 
 `LOAD"*",8,1` and `RUN`, joystick in port 2. Use a writable copy so best laps and
 championships can be saved.
@@ -84,18 +85,22 @@ instruction pages, every game file loaded byte-exact through the game's own load
 all three variants, races with every trainer and key, joystick cross-talk, game keys,
 championship save, a second race after the first. A whole race by autopilot checks that
 the best lap table is written only without trainers, that the developer keys lock it
-too and that key C empties exactly the table files. Not tested: real hardware.
+too and that key C empties exactly the table files. `tests/trainer/sd2iec_message.py`
+boots from VICE's bus-level file system device (an SD2IEC stand-in) and checks the
+message. Not tested: real hardware.
 
-Run: `set GPC_BUILD=c19` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
+Run: `set GPC_BUILD=c20` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
 then `race`, `loader` and `scores` (one group per call). `GPC_DRIVE=1581` with
 `GPC_EVIDENCE=-1581` runs the tests on the D81; `tests/trainer/drive_1581.py` plays two
 races in a row on it.
+
+A checklist for tests on real hardware (in German): [HARDWARE-TESTS.md](HARDWARE-TESTS.md).
 
 ## Building
 
 ```bat
 Build.cmd
-python tools/build_universal_d64.py --trainer --revision 19 --out-root build/universal-d64-c19 --dist-root build/universal-d64-c19/dist
+python tools/build_universal_d64.py --trainer --revision 20 --out-root build/universal-d64-c20 --dist-root build/universal-d64-c20/dist
 ```
 
 `Build.cmd` (`tools/rebuild.py`) regenerates the original extraction, native decoder
