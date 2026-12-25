@@ -17,15 +17,23 @@ ZP = dict(stop=0x20, damage=0x2e, heat=0x41, speed=0x73, turbo_gear=0x95, auto_s
           auto_speed=0xac, auto_gear=0xad, latch=0xaa, clock_lo=0x1a, frames=0x83, rpm=0x7e)
 
 
+# GPC_DRIVE=1581: the D81 next to the build's D64 (tools/d64_to_d81.py) in an emulated 1581.
+# The working copy keeps the name working.d64; VICE tells the image type by its size.
+DRIVE = __import__('os').environ.get('GPC_DRIVE', '1541')
+
+
 class Race:
     def __init__(self, region, folder, disk, snapshot=None):
         self.region, self.folder = region, Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.disk = self.folder/'working.d64'
+        disk = Path(disk)
+        if DRIVE == '1581' and disk.suffix == '.d64' and disk.with_suffix('.d81').is_file():
+            disk = disk.with_suffix('.d81')
         shutil.copyfile(disk, self.disk)
         self.snapshot = snapshot
         self.v = HiddenViceBinary(EXE, self.folder/'vice.log', machine=region, sid_model=0,
-                                  extra_cli=['-speed', '0', '-drive8type', '1541', '-drive8truedrive',
+                                  extra_cli=['-speed', '0', '-drive8type', DRIVE, '-drive8truedrive',
                                              '+autostart-handle-tde', '-8', str(self.disk)])
 
     def __enter__(self):

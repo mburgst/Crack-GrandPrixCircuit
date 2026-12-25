@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import sys
 from race_driver import ROOT, Race
+import os
+sys.path.insert(0, str(__import__('pathlib').Path(os.environ.get('TRAINER_MENU_KIT', ROOT.parent/'TrainerMenuKit'))/'guide'))
 import guide_text
 
 W = ROOT/('build/universal-d64-'+__import__('os').environ.get('GPC_BUILD','c15'))
@@ -70,7 +72,7 @@ with Race(region, out, ROOT/manifest['disk']) as r:
     v.autostart(r.disk)
     v.resume_until(lab['Kit_tm_frame'], 120)
     menu(30)
-    for k in 'T48':
+    for k in ('T15' if __import__('os').environ.get('GPC_BUILD', 'c15') >= 'c18' else 'T48'):   # menu keys 1-6 since c18
         tap(k)
     values = v.memory(lab['Kit_tm_values'], lab['Kit_tm_values']+12)
     r.shot('menu')

@@ -10,11 +10,12 @@ import re
 import subprocess
 import sys
 
-import guide_text
 from kickass import assemble
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = Path(os.environ.get('TRAINER_MENU_KIT', ROOT.parent/'TrainerMenuKit'))
+sys.path.insert(0, str(KIT/'guide'))   # shared guide reader and text packer
+import guide_text
 OPTIONS = 0x077a                 # resident option byte, bit 7 = trainers on
 NAME = 0x077b                    # resident trainer file name (zero terminated)
 HOOK_E, HOOK_F = 0xffe4, 0x01a1
@@ -98,7 +99,7 @@ def boot_menu(out, packer):
     (work/'kit-labels.asm').write_text('.label KitGated = %s\n.label KitDefault = %s\n.const MUSIC_ITEM = %d\n'
                                        % (report['it_gated'], report['it_def'], music))
     guide = guide_text.write(ROOT/'src/trainer/guide.txt', work, packed=False)
-    _, lab = assemble(ROOT/'src/trainer/boot-menu.asm', work/'boot-plain.prg', [work, ROOT/'src/trainer'], prg=True)
+    _, lab = assemble(ROOT/'src/trainer/boot-menu.asm', work/'boot-plain.prg', [work, ROOT/'src/trainer', KIT/'guide'], prg=True)
     subprocess.run([str(packer), '--sfx', str(0x0900), '--01', '55', '--cli', '-o', str(work/'boot.prg'),
                     str(work/'boot-plain.prg')], check=True, capture_output=True, text=True, timeout=120)
     lab.update({'Kit_'+k: int(v[1:], 16) for k, v in report.items()})

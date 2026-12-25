@@ -90,7 +90,10 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(a.manifest.read_text())
     disk_sha = SHA(a.disk.read_bytes())
-    assert disk_sha == manifest['disk_sha256'], 'disk does not match the build manifest'
+    if a.disk.suffix == '.d81':      # made from the build's D64 by tools/d64_to_d81.py
+        assert disk_sha == manifest.get('d81_sha256'), 'D81 does not match the build manifest'
+    else:
+        assert disk_sha == manifest['disk_sha256'], 'disk does not match the build manifest'
     summary = {'disk': str(a.disk), 'disk_sha256': disk_sha, 'cases': []}
     for variant in a.variants.split(','):
         folder = a.out/variant
@@ -101,7 +104,7 @@ def main():
         report = {'variant': variant, 'machine': machine, 'loads': [], 'status': 'running'}
         expected = expected_files(variant)
         with HiddenViceBinary(EXE, folder/'vice.log', machine=machine, sid_model=0,
-                              extra_cli=['-speed', '0', '-drive8type', '1541', '-drive8truedrive',
+                              extra_cli=['-speed', '0', '-drive8type', '1581' if a.disk.suffix == '.d81' else '1541', '-drive8truedrive',
                                          '+autostart-handle-tde', '-8', str(work)]) as v:
             boot(v, variant, work, folder, report, manifest['menu_labels'], a.menu_keys)
             code_before = {name: v.memory(lo, hi) for name, (lo, hi) in
