@@ -1,4 +1,4 @@
-# Grand Prix Circuit Ultimate (C64 crack, candidate18)
+# Grand Prix Circuit Ultimate (C64 crack, candidate19)
 
 A from-scratch crack of **Grand Prix Circuit** (Accolade, 1988) for the Commodore 64.
 Both the original PAL and NTSC versions are rebuilt from preservation captures and put
@@ -12,8 +12,10 @@ crack, patch, trainer or asset was used.
 
 - **One disk for PAL and NTSC**: the boot picks the original game for the computer.
 - **Trainer menu** with six trainers, all of them also **switchable during a race**.
-- **Best lap tables are saved on the disk** only after races without trainers, and can
-  be cleared from the menu. Championship saves work as in the original.
+- **Best lap tables are saved on the disk** only after races without trainers or the
+  original's hidden developer keys, and can be cleared from the menu. Championship saves
+  work as in the original.
+- **1541 and 1581**: the same game on a D64 and a D81.
 - **Six-page instructions** in the menu: race types, levels, cars, controls, pit stop,
   keys, saving, trainers.
 - On PAL the intro music can play at the original PAL or the NTSC tempo.
@@ -23,8 +25,9 @@ crack, patch, trainer or asset was used.
 
 | File in `dist/` | Content |
 |------|---------|
-| `GrandPrixCircuit-Krill-Dali-Universal-candidate18.d64` | 1541, PAL and NTSC |
-| `GrandPrixCircuit-candidate18-SHA256SUMS.txt` | Checksums |
+| `GrandPrixCircuit-Krill-Dali-Universal-candidate19.d64` | 1541, PAL and NTSC |
+| `GrandPrixCircuit-Krill-Dali-Universal-candidate19.d81` | 1581, PAL and NTSC, same files |
+| `GrandPrixCircuit-candidate19-SHA256SUMS.txt` | Checksums |
 
 `LOAD"*",8,1` and `RUN`, joystick in port 2. Use a writable copy so best laps and
 championships can be saved.
@@ -56,8 +59,9 @@ that race is not written to disk. The game still shows it and asks for a name.
 
 Controls are the original ones: SPACE/RETURN select, I/K accelerate/brake, J/L steer,
 A/Z change gears. The original also has hidden developer keys (hold CTRL and C=, then T,
-C, X, 1, 2, /, =, S, D or R). They are part of the original, work in every version and
-do not block the best lap tables. Original manual:
+C, X, 1, 2, /, =, S, D or R). They are part of the original and work in every version,
+with trainers on or off. Since candidate19 a race in which CTRL and C= were held does not
+write its best lap table, just like a race with trainers. Original manual:
 <https://www.digitpress.com/library/manuals/c64/grand_prix_circuit.pdf>
 
 ![A race](docs/race.png)
@@ -75,23 +79,23 @@ Only release pages on CSDb were compared; no foreign code was read.
 
 ## Tests
 
-Hidden VICE 3.10, PAL and NTSC, 1541: cold boot with and without trainers, all
+Hidden VICE 3.10, PAL and NTSC, 1541 and 1581: cold boot with and without trainers, all
 instruction pages, every game file loaded byte-exact through the game's own loader in
 all three variants, races with every trainer and key, joystick cross-talk, game keys,
-championship save. On the 1541 also: a whole race by autopilot checks that the best lap
-table is written only without trainers and that key C empties exactly the table files.
-Not tested: real hardware. There is no 1581 version yet: a D81 made from this disk
-crashes on an emulated 1581 after qualifying (see the changelog).
+championship save, a second race after the first. A whole race by autopilot checks that
+the best lap table is written only without trainers, that the developer keys lock it
+too and that key C empties exactly the table files. Not tested: real hardware.
 
-Run: `set GPC_BUILD=c18` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
+Run: `set GPC_BUILD=c19` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
 then `race`, `loader` and `scores` (one group per call). `GPC_DRIVE=1581` with
-`GPC_EVIDENCE=-1581` runs the tests on a D81 made by `tools/d64_to_d81.py`.
+`GPC_EVIDENCE=-1581` runs the tests on the D81; `tests/trainer/drive_1581.py` plays two
+races in a row on it.
 
 ## Building
 
 ```bat
 Build.cmd
-python tools/build_universal_d64.py --trainer --revision 18 --out-root build/universal-d64-c18 --dist-root build/universal-d64-c18/dist
+python tools/build_universal_d64.py --trainer --revision 19 --out-root build/universal-d64-c19 --dist-root build/universal-d64-c19/dist
 ```
 
 `Build.cmd` (`tools/rebuild.py`) regenerates the original extraction, native decoder

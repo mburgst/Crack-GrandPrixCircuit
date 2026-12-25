@@ -27,19 +27,30 @@ JOBS = {
                 ROOT/('analysis/trainer'+__import__('os').environ.get('GPC_EVIDENCE',''))/('loader/%s-%s-%d' % (v, k or 'off', n)), '--variants', v, '--part', '%d/3' % n]
                + (['--menu-keys', k] if k else [])
                for v, k in (('PB', ''), ('PX', ''), ('NB', ''), ('PB', 'T'), ('NB', 'T')) for n in (1, 2, 3)],
-    'scores': [['records.py', r, m] for r in BOTH for m in ('trained', 'clean')] + [['reset.py', r] for r in BOTH],
+    'scores': [['records.py', r, m] for r in BOTH for m in ('trained', 'clean')] + [['reset.py', r] for r in BOTH]
+    + ([['devlock.py', r, ROOT/('analysis/trainer'+__import__('os').environ.get('GPC_EVIDENCE',''))/('devlock/%s-%s' % (r, k)), k] for r in BOTH for k in '-T']
+       if __import__('os').environ.get('GPC_BUILD', 'c15') >= 'c19' else []),
 }
 
 
 def run(job):
+    t0 = __import__('time').time()
     p = subprocess.run([sys.executable, str(HERE/job[0]), *map(str, job[1:])], capture_output=True, text=True,
                        timeout=2400 if job[0] == 'records.py' else 600)
     text = p.stdout.strip()
-    last = '"status": "pass"' in text[-80:] if 'universal' in job[0] else text.splitlines()[-1:]
-    print(p.returncode, *(x if isinstance(x, str) else x.name for x in job[:4]), last, p.stderr.strip()[-300:], flush=True)
-    return p.returncode
+    if 'universal' in job[0]:       # its report is the summary.json in --out
+        import json
+        summary = __import__('pathlib').Path(job[job.index('--out')+1])/'summary.json'
+        last = summary.is_file() and summary.stat().st_mtime >= t0 - 2 and json.loads(summary.read_text()).get('status') == 'pass'
+        if not last:
+            last = 'FAIL summary %s' % (summary.is_file() and (round(summary.stat().st_mtime - t0), json.loads(summary.read_text()).get('status')))
+    else:
+        last = text.splitlines()[-1:]
+    failed = p.returncode or 'FAIL' in str(last) or '"pass": false' in str(last) or ('universal' in job[0] and last is not True)
+    print('FAILED' if failed else 'ok', p.returncode, *(x if isinstance(x, str) else x.name for x in job[:4]), last, p.stderr.strip()[-300:], flush=True)
+    return int(bool(failed))
 
 
 with ThreadPoolExecutor(int(__import__('os').environ.get('GPC_JOBS', '12'))) as pool:
     codes = list(pool.map(run, JOBS[sys.argv[1]]))
-print('jobs', len(codes), 'failed to run', sum(map(bool, codes)))
+print('jobs', len(codes), 'failed', sum(map(bool, codes)))

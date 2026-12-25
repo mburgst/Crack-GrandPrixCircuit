@@ -137,11 +137,26 @@ def main():
                     want = bytes(want)
                     trainer_ok = after[base:base+len(file)] == file
                     report['trainer_file_exact'] = trainer_ok
+                watch = None
+                if not trainer and name == 'GP' and b'WD' in disk_files(a.disk):
+                    # Candidate19 and later: with the trainers off the lap record lock WD is installed
+                    # behind GP and hooks the race key scan with JSR Watch, NOP.
+                    wd = disk_files(a.disk)[b'WD']
+                    wbase, watch = wd[0] | wd[1] << 8, wd[2:]
+                    scan = manifest['trainer'][machine]['symbols']['KeyScan']
+                    target = after[scan+1] | after[scan+2] << 8
+                    want = bytearray(want)
+                    if wbase <= target < wbase+len(watch):
+                        want[scan-load:scan-load+4] = bytes([0x20, after[scan+1], after[scan+2], 0xea])
+                    want = bytes(want)
+                    report['watch_file_exact'] = after[wbase:wbase+len(watch)] == watch
                 ok_dest = after[load:end] == bytes(want)
                 allowed = set(range(load, end))|set(range(0, 0x200))|set(range(0x048b, 0x04a1))
                 allowed |= set(range(0x0500, 0x0780))|set(range(STUB, STUB+16))|set(range(0xff80, 0xfff0))
                 if trainer and name == 'GP':
                     allowed |= set(range(base, base+len(file)))
+                if watch is not None:
+                    allowed |= set(range(wbase, wbase+len(watch)))
                 if variant == 'NB':
                     allowed |= set(range(0x1230, 0x1466))
                 changed = [i for i in range(65536) if before[i] != after[i] and i not in allowed]
@@ -169,7 +184,7 @@ def main():
             report['resident_code_sha256'] = {k: SHA(v_) for k, v_ in code_before.items()}
         good = all(r['dest_exact'] and r['outside_changes'] == 0 and r['A'] == 0 and r['px_buffer_zero']
                    for r in report['loads'])
-        report['status'] = 'pass' if good and report['resident_code_intact'] and len(report['loads']) == len(order) and report.get('trainer_file_exact', True) else 'fail'
+        report['status'] = 'pass' if good and report['resident_code_intact'] and len(report['loads']) == len(order) and report.get('trainer_file_exact', True) and report.get('watch_file_exact', True) else 'fail'
         (folder/'report.json').write_text(json.dumps(report, indent=2)+'\n')
         summary['cases'].append({'variant': variant, 'status': report['status']})
     summary['status'] = 'pass' if all(c['status'] == 'pass' for c in summary['cases']) else 'fail'

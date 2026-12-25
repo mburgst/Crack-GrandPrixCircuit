@@ -10,7 +10,7 @@
 // Opts is one resident byte, so key presses in a race also hold for later races.
 #import "trainer-symbols.asm"
 
-.const OPT_DAMAGE = $01 // F1
+.const OPT_DAMAGE = $01 // F1 (bit 0: tested with LSR)
 .const OPT_ENGINE = $02 // F3
 .const OPT_SPIN = $04   // F5
 .const OPT_GEARS = $08  // F7
@@ -46,6 +46,7 @@ Install:
     cpx #HooksEnd-Hooks
     bne !entry-
     lda #0
+    sta CtrlHeld            // holds a leftover of the menus until the race clears zp $72-$e8
     rts
 
 // address, four new bytes (the last one repeats the original byte or is a NOP)
@@ -81,14 +82,12 @@ Frame:
     lda Opts
     and #OPT_PILOT
     beq !pilotOff+
-    stx PilotOn
-    stx AutoPilot
-    stx AutoSteer
-    stx AutoSpeed
-    bne !gears+
+    txa                     // on: 1, written every pass
+    bne !pilotSet+
 !pilotOff:
-    cmp PilotOn
+    cmp PilotOn             // off: 0, written once
     beq !gears+
+!pilotSet:
     sta PilotOn
     sta AutoPilot
     sta AutoSteer
@@ -110,19 +109,19 @@ Frame:
 !turbo:
     lda Opts
     and #OPT_TURBO
-    beq !turboOff+
+    bne !turboOn+
+    cmp TurboOn
+    beq !run+
+    sta TurboOn
+    sta Turbo
+    bcc !run+               // always: CMP of 0 with TurboOn 1 cleared carry (STA keeps flags)
+!turboOn:
     stx TurboOn
     lda Turbo
     bne !run+
     stx Turbo
     lda #220
     jsr SetSpeed
-    jmp !run+
-!turboOff:
-    cmp TurboOn
-    beq !run+
-    sta TurboOn
-    sta Turbo
 !run:
     jmp RaceStep
 
@@ -166,8 +165,14 @@ Keys:
     lda #FLASH_TIME
     sta Flash
 !done:
-    lda #0                  // replaced: lda #0, sta CtrlHeld
-    sta CtrlHeld
+    // replaced: lda #0, sta CtrlHeld. CtrlHeld is 1 when the previous scan saw CTRL
+    // and C= held, the original developer keys: then no lap records either.
+    lsr CtrlHeld            // clears it (only 0 or 1)
+    bcc !rts+
+    lda #$40
+    ora Opts
+    sta Opts
+!rts:
     rts
 
 // Key X down? Carry clear = down. A joystick in port 2 pulls rows low, one in
@@ -232,8 +237,8 @@ Damage:                     // replaces ldx LevelDamage; beq rts
     beq !rts+
 CrashDamage:
     lda Opts
-    and #OPT_DAMAGE
-    bne !rts+
+    lsr                     // OPT_DAMAGE is bit 0
+    bcs !rts+
     inc DamageCount
     jmp DamageDraw
 !rts:
@@ -241,8 +246,8 @@ CrashDamage:
 
 Wall:                       // replaces lda #$3c, sta DamageCount
     lda Opts
-    and #OPT_DAMAGE
-    bne !rts-
+    lsr
+    bcs !rts-
     lda #$3c
     sta DamageCount
     rts

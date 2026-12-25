@@ -3,6 +3,30 @@
 Newest first. Older disks are in the Git history; the full release notes of
 candidate06 to candidate12 are in `README-candidate*.txt`.
 
+## candidate19 (2026-12-25): 1581 disk, developer keys lock the best laps
+
+- **D81 for the 1581** with the same files and directory order. The crash after
+  qualifying reported for candidate18 was a test artifact: a VICE snapshot restored in
+  another VICE process leaves an emulated 1581 in a broken state. Played straight
+  through, the D81 works: race, menu, second race, best lap tables with and without
+  trainers, all game files.
+- **The original's hidden developer keys (CTRL+C= with T, C, X, ...) now lock the best
+  lap table of that race**, with trainers on and off. With trainers off a 78-byte file
+  `WD` is loaded behind the race program and hooks the game's own CTRL+C= check; with
+  trainers on the race trainer does the same.
+  The instructions page on the hidden keys says so ("no lap records").
+- The race trainer was made smaller to fit the hook. A first try turned the turbo off
+  only in the option byte, not in the game; the tests found it and it is fixed.
+- Menu title "ULTIMATE CANDIDATE 19".
+- Tests: new `devlock.py` and `drive_1581.py`. `run_all.py` now also fails a job whose
+  report says FAIL or `"pass": false`, or whose loader summary is missing or failed.
+  **Up to candidate18 it only looked at exit codes**, so `next_race.py` and
+  `effects.py` failures were not counted; the candidate18 note "race all passed" was
+  therefore not fully checked. Two test faults were fixed as well: under heavy load
+  `cold_race.py` could miss the race program's load name and keep pressing SPACE, a
+  trainer key in the race; the loader test now expects `WD` behind GP with trainers off. With the stricter runner candidate19 passed boot, race,
+  loader and scores on the 1541 and the 1581 tests listed in the README.
+
 ## candidate18 (2026-12-25): one key scheme for all cracks
 
 - Menu: the six trainers are on keys 1-6 (were 4-9), as in the other cracks. Title line
@@ -13,8 +37,8 @@ candidate06 to candidate12 are in `README-candidate*.txt`.
 - Tests: `GPC_BUILD=c18`, groups boot, race, loader and scores all passed.
 - A D81 with the same files and directory order (`tools/d64_to_d81.py`, tests with
   `GPC_DRIVE=1581`) was tried on an emulated 1581: boot, menu, instructions, all 42 game
-  files and the race trainers work, but after ending qualifying the next load (GB) crashes.
-  So no D81 is released yet.
+  files and the race trainers work, but after ending qualifying the next load (GB) crashed.
+  So no D81 was released yet (candidate19 found the cause: the test, not the disk).
 
 ## candidate17 (2026-12-24)
 

@@ -82,6 +82,16 @@ def to_race(r, level, manifest, report, loop, practice=False):
         r.keys()
         r.run(60000)
 
+    scan = manifest['trainer'][r.region]['symbols'].get('KeyScan')
+
+    def race_resident():
+        # A load name can slip past the half second windows on a busy computer, so also look at the
+        # race key scan: original code or the trainer hook means the race program is in memory.
+        if scan is None:
+            return False
+        b = bytes(v.memory(scan, scan+3))
+        return b == bytes.fromhex('a900859f') or (b[0] == 0x20 and b[3] == 0xea)
+
     names, pc = [], None
     for i in range(120):            # half a second of host time each: loading takes longer on a busy computer
         got, pc = r.loads(.5, (loop,))
@@ -101,7 +111,7 @@ def to_race(r, level, manifest, report, loop, practice=False):
             if practice:
                 tap('LEFT_SHIFT', 'CURSOR_RIGHT')
             r.shot('gametype')
-        if 'GP' in names and not choosing():    # race program loaded: SPACE is a trainer key from here on
+        if ('GP' in names or race_resident()) and not choosing():   # race program loaded: SPACE is a trainer key from here on
             continue
         r.keys('SPACE')
         r.run(60000)

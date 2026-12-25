@@ -20,6 +20,7 @@ OPTIONS = 0x077a                 # resident option byte, bit 7 = trainers on
 NAME = 0x077b                    # resident trainer file name (zero terminated)
 HOOK_E, HOOK_F = 0xffe4, 0x01a1
 TRAINER_NAMES = {'pal': b'TR', 'ntsc': b'TN'}
+WATCH_NAME = b'WD'                 # trainers off: lap record lock only (src/trainer/watch.asm)
 
 # name -> (signature, {symbol: (offset, kind)}); ?? = any byte
 # kind: here = address of that byte, word / zp = operand, byte = original byte value
@@ -74,6 +75,20 @@ def race_trainer(out, region, gp):
                                                     for k, v in sorted(symbols.items())))
     prg, code = assemble(ROOT/'src/trainer/trainer.asm', work/'trainer.prg', [work], prg=True)
     return prg, {**symbols, **{k: v for k, v in code.items() if 0x9dc0 <= v <= 0x9f88}}
+
+
+def watch(out, gp_pal, gp_ntsc):
+    """Return the prg bytes of the lap record lock for games without trainers (both regions)."""
+    work = Path(out)/'trainer'/'watch'
+    work.mkdir(parents=True, exist_ok=True)
+    pal = locate(gp_pal[0] | gp_pal[1] << 8, gp_pal[2:])
+    ntsc = locate(gp_ntsc[0] | gp_ntsc[1] << 8, gp_ntsc[2:])
+    assert pal['CtrlHeld'] == ntsc['CtrlHeld'] and pal['KeyScan'] != ntsc['KeyScan']
+    values = dict(KeyScanPal=pal['KeyScan'], KeyScanNtsc=ntsc['KeyScan'], CtrlHeld=pal['CtrlHeld'], Opts=OPTIONS)
+    (work/'watch-symbols.asm').write_text(''.join('.label %s = $%0*x\n' % (k, 2 if v < 256 else 4, v)
+                                                  for k, v in values.items()))
+    prg, _ = assemble(ROOT/'src/trainer/watch.asm', work/'watch.prg', [work], prg=True)
+    return prg
 
 
 def loader_hook(out, my_load, file_name, load_raw, near_rts, install=0x9dc0):

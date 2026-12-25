@@ -128,7 +128,7 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
                    for r in base['ntsc']['score_files']]
     reserved += [n for n, _ in pal_scores+ntsc_scores]
     if trainer:
-        reserved += list(T.TRAINER_NAMES.values())
+        reserved += list(T.TRAINER_NAMES.values())+[T.WATCH_NAME]
     alt_names = {}
     chunks = Chunks(reserved)
     tables = {'PB': [0]*42, 'PX': [0]*42, 'NB': [0]*42}
@@ -274,11 +274,13 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
         assert len(new_thunk) <= TABLE-0x4a1, len(new_thunk)
         boot[runtime(0x4a1):runtime(0x4a1)+len(new_thunk)] = new_thunk
         boot[runtime(0x306):runtime(0x30c)] = bytes.fromhex('4cb0044ca104')
+        T.watch(out, source('pal', 'GP')[1], source('ntsc', 'GP')[1])
         for region in ('pal', 'ntsc'):
             data, info = T.race_trainer(out, region, source(region, 'GP')[1])
             path = out/'trainer'/region/'trainer.prg'
             trainer_files.append((T.TRAINER_NAMES[region], path))
             trainer_info[region] = {'bytes': len(data)-2, 'sha256': SHA(data), 'symbols': info}
+        trainer_files.append((T.WATCH_NAME, out/'trainer'/'watch'/'watch.prg'))
     else:
         boot_prg, menu_labels = out/'menu'/'menu.prg', build_menu(out)
     ntsc_meta = bytearray()
@@ -360,6 +362,11 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
                    'No physical hardware certification.']}
     if trainer:
         report['trainer'] = trainer_info
+    if trainer:     # the same files for a 1581 (candidate19 and later)
+        import d64_to_d81
+        d81 = disk.with_suffix('.d81')
+        d64_to_d81.main(disk, d81)
+        report.update(d81=d81.relative_to(ROOT).as_posix(), d81_sha256=SHA(d81.read_bytes()))
     (out/'manifest.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps({k: report[k] for k in ('disk', 'disk_sha256', 'files', 'blocks_used', 'blocks_free')}, indent=2))
     return report
@@ -390,6 +397,22 @@ def write_d64(disk, groups, interleave=10, dir_interleave=2):
             tracks = sides[side][cursor[side]:]
             return abs(18-tracks[0]) if tracks and sum(len(free[t]) for t in tracks) >= need else 99
         side = min(('low', 'high'), key=distance)
+        if distance(side) == 99 and len(group) == 1 and BLOCKS(len(group[0][1])) <= sum(map(len, free.values())):
+            # a single file that fits nowhere ahead of the cursors: any free blocks, nearest to track 18
+            name, payload = group[0]
+            blocks = [(t, s) for t in sorted(free, key=lambda t: abs(18-t)) for s in sorted(free[t])][:BLOCKS(len(payload))]
+            for t, s in blocks:
+                free[t].remove(s)
+            for k, (t, s) in enumerate(blocks):
+                piece = payload[k*254:(k+1)*254]
+                block = bytearray(256)
+                block[0:2] = bytes(blocks[k+1]) if k+1 < len(blocks) else bytes([0, len(piece)+1])
+                block[2:2+len(piece)] = piece
+                data[offset(t, s):offset(t, s)+256] = block
+            entries.append((name, blocks[0], len(blocks)))
+            layout.append({'name_hex': name.hex(), 'side': 'any', 'first': list(blocks[0]),
+                           'tracks': sorted({t for t, _ in blocks}), 'blocks': len(blocks)})
+            continue
         if distance(side) == 99:
             assert len(group) > 1, 'disk full'
             pending[:0] = [[f] for f in group]      # split only when it cannot fit whole
@@ -494,12 +517,17 @@ def setup_asm(boot_name, tables, variant_vars, parts, ntsc_meta, runtime_templat
     src += copy('CodeB', PART_B, len(parts['B']))
     src += copy('CodeC', PART_C, len(parts['C']))
     if hook:
-        src += '    lda $%04x\n    bpl NoTrainer\n    sta $%04x\n' % (options, runtime_template(T.OPTIONS))
+        # The loader hook is installed in every game: with trainers it loads the race
+        # trainer (TR/TN) after GP, without them the lap record lock WD (watch.asm).
+        src += '    lda $%04x\n    bpl +\n    sta $%04x\n+\n' % (options, runtime_template(T.OPTIONS))
         src += copy('HookE', T.HOOK_E, len(hook[0]))+copy('HookF', T.HOOK_F, len(hook[1]))
+        src += '    lda $%04x\n    bpl Watch\n' % options
         src += '    lda #$%02x\n    sta $%04x\n' % (T.TRAINER_NAMES['pal'][0], runtime_template(T.NAME))
-        src += '    ldx #$%02x\n    lda $%04x\n    cmp #$4e\n    bne +\n    ldx #$%02x\n+   stx $%04x\n' % (
+        src += '    ldx #$%02x\n    lda $%04x\n    cmp #$4e\n    bne +\n    ldx #$%02x\n+   stx $%04x\n    jmp Named\n' % (
             T.TRAINER_NAMES['pal'][1], boot_name, T.TRAINER_NAMES['ntsc'][1], runtime_template(T.NAME+1))
-        src += '    lda #$%02x\n    sta $%04x\n    lda #$%02x\n    sta $%04x\nNoTrainer:\n' % (
+        src += 'Watch:\n    lda #$%02x\n    sta $%04x\n    lda #$%02x\n    sta $%04x\nNamed:\n' % (
+            T.WATCH_NAME[0], runtime_template(T.NAME), T.WATCH_NAME[1], runtime_template(T.NAME+1))
+        src += '    lda #$%02x\n    sta $%04x\n    lda #$%02x\n    sta $%04x\n' % (
             T.HOOK_E & 255, runtime_template(CALL_SITE+1), T.HOOK_E >> 8, runtime_template(CALL_SITE+2))
     src += '    sei\n    lda $02a6\n    jmp $0904\n'
     src += 'Stage: !fill 47,0\n'

@@ -112,4 +112,4 @@ Choices stay for the next races.
 Hold CTRL and C= in a race and press
 T turbo    C autopilot    X spin
 1 2 move   / slow, 10     R end race
-= stop and repair
+= stop and repair   no lap records

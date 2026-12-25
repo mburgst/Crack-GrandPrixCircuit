@@ -27,7 +27,13 @@ out = EVID/'records'/(region+'-'+mode)
 C = EVID/'cold'/(region+'-on5')
 rep = {'region': region, 'mode': mode, 'disk_sha256': manifest['disk_sha256'], 'calls': []}
 PREFIX = b'H' if region == 'pal' else b'\xc8'         # score file of sector n: prefix + "0".."K"
-with Race(region, out, ROOT/manifest['disk'], C/'race.vsf') as r:
+# GPC_DRIVE=1581: the D81 cannot take a snapshot from another VICE process (see drive_1581.py),
+# so the cold boot (menu T+5, level 5) runs here first.
+D81 = os.environ.get('GPC_DRIVE') == '1581'
+with Race(region, out, ROOT/manifest['disk'], None if D81 else C/'race.vsf') as r:
+    if D81:
+        cold.boot(r, 'T5', manifest, rep)
+        cold.to_race(r, 5, manifest, rep, manifest['trainer'][region]['symbols']['MainLoop'])
     r.tap('RETURN')
     rep['opts_after_start'] = r.byte(0x77a)
     wrote = False
@@ -58,7 +64,12 @@ with Race(region, out, ROOT/manifest['disk'], C/'race.vsf') as r:
     rep['opts_end'] = r.byte(0x77a)
 writes = [c['sector'] for c in rep['calls'] if c['pc'] == '0x309' and c['head'] == b'HIGH'.hex()]
 TABLE = PREFIX+b'0123456789ABCDEFGHIJK'[writes[0]:writes[0]+1] if writes else b'??'
-before, after = files(ROOT/manifest['disk']), files(r.disk)
+if D81:
+    import shutil
+    shutil.copyfile(r.disk, out/'working-after.d81')
+    before, after = files((ROOT/manifest['disk']).with_suffix('.d81')), files(out/'working-after.d81')
+else:
+    before, after = files(ROOT/manifest['disk']), files(r.disk)
 rep['changed'] = sorted(n.hex() for n in before if before[n] != after[n])
 rep['same_file_names'] = sorted(before) == sorted(after)
 rep['table_after'] = after[TABLE][:24].hex() if TABLE in after else None
