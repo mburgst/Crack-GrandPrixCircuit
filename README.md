@@ -126,5 +126,4 @@ in `original/SOURCE_PROVENANCE.json`.
 - Packer: Dali by Tobias Bindhammer (Bitbreaker), based on Salvador by Emmanuel Marty.
 - Assemblers: KickAssembler, ACME, cc65. Third-party tools keep their own licenses under `third_party/`.
 
-This repository grants no license for the original game. It is a preservation and
-hobby project.
+Our own code (crack, loader glue, trainers, menu, guide, fixes, build and test tools) is under the MIT license, see [LICENSE](LICENSE). It does not cover the original game, its graphics, music and data, or the third-party tools, which keep their own rights. This is a preservation and hobby project.
