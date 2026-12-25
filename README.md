@@ -87,7 +87,8 @@ championship save, a second race after the first. A whole race by autopilot chec
 the best lap table is written only without trainers, that the developer keys lock it
 too and that key C empties exactly the table files. `tests/trainer/sd2iec_message.py`
 boots from VICE's bus-level file system device (an SD2IEC stand-in) and checks the
-message. Not tested: real hardware.
+message. A second drive on the bus and booting from drive 9 were checked in VICE too.
+Not tested: real hardware.
 
 Run: `set GPC_BUILD=c20` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
 then `race`, `loader` and `scores` (one group per call). `GPC_DRIVE=1581` with
