@@ -1,6 +1,6 @@
-# Grand Prix Circuit candidate19: Testliste für echte Hardware
+# Grand Prix Circuit candidate20: Testliste für echte Hardware
 
-Dateien: `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate19.d64` (1541) und `.d81` (1581).
+Dateien: `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate20.d64` (1541) und `.d81` (1581).
 Eine Diskette für PAL und NTSC. Start: `LOAD"*",8,1` und `RUN`.
 
 ## Vor dem Test bitte notieren
@@ -42,5 +42,6 @@ nie das einzige Exemplar.
 ## 4. Sonderfälle
 
 - [ ] D81 auf einer echten 1581: Punkte 1 bis 3
-- [ ] SD2IEC, Pi1541 oder Ultimate: Laden und Speichern
+- [ ] Pi1541 oder Ultimate: Laden und Speichern
+- [ ] SD2IEC: Statt des Spiels erscheint ein Hinweis, welche Laufwerke nötig sind (so gewollt, der Schnelllader läuft dort nicht)
 - [ ] 6581 und 8580: Digis und Musik klingen richtig
