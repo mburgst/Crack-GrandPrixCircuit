@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT/'tools'))
 from hidden_vice import HiddenViceBinary
 from keyboard_snapshot import set_keys
 from verify_release import files as disk_files
+import kernal_env
 
 EXE = Path(r'C:\C64\Tools\GTK3VICE-3.10-win64\bin\x64sc.exe')
 C12 = ROOT/'build/candidate12'
@@ -46,11 +47,16 @@ def expected_files(variant):
     if variant == 'PX':
         out['TI'] = (C12/'music-speed/TI.prg').read_bytes()
         out['CM'] = (C12/'music-speed/CM-ntsc-intro.prg').read_bytes()
+    if kernal_env.MODE:     # the KERNAL loader's SP: Krill's save at $6393 jumps to the KERNAL save
+        sp = bytearray(out['SP'])
+        assert sp[0x6393-0x6000+2] == 0x78 or sp[0x6393-0x6000+2:0x6393-0x6000+5] != b'\x4c\x03\x05'
+        sp[0x6393-0x6000+2:0x6393-0x6000+5] = b'\x4c\x03\x05'
+        out['SP'] = bytes(sp)
     return out
 
 
 def boot(v, variant, disk, folder, report, labels, menu_keys):
-    v.autostart(disk)
+    v.autostart(disk)   # GPC_KERNAL=fs: the plain BOOT file of the file system device
     if 'Kit_tm_frame' in labels:
         def frames(n):
             for _ in range(n):
@@ -103,10 +109,15 @@ def main():
         machine = 'ntsc' if variant == 'NB' else 'pal'
         report = {'variant': variant, 'machine': machine, 'loads': [], 'status': 'running'}
         expected = expected_files(variant)
-        with HiddenViceBinary(EXE, folder/'vice.log', machine=machine, sid_model=0,
-                              extra_cli=['-speed', '0', '-drive8type', '1581' if a.disk.suffix == '.d81' else '1541', '-drive8truedrive',
-                                         '+autostart-handle-tde', '-8', str(work)]) as v:
-            boot(v, variant, work, folder, report, manifest['menu_labels'], a.menu_keys)
+        cli = ['-speed', '0', '-drive8type', '1581' if a.disk.suffix == '.d81' else '1541', '-drive8truedrive',
+               '+autostart-handle-tde', '-8', str(work)]
+        start = work
+        kernal = kernal_env.setup(work, folder)        # GPC_KERNAL=trap/fs: no Krill, KERNAL loader
+        if kernal:
+            cli, start, _ = kernal
+            report['kernal_mode'] = kernal_env.MODE
+        with HiddenViceBinary(EXE, folder/'vice.log', machine=machine, sid_model=0, extra_cli=cli) as v:
+            boot(v, variant, start, folder, report, manifest['menu_labels'], a.menu_keys)
             code_before = {name: v.memory(lo, hi) for name, (lo, hi) in
                            {'A': (0x087c, 0x08ff), 'B': (0x0110, 0x01a0), 'C': (0xff80, 0xffef),
                             'tableVars': (0x04d6, 0x077f)}.items()}

@@ -2,7 +2,8 @@
 
 usage: sd2iec_message.py REGION OUT
 VICE's file system device (no true drive emulation) stands in for an SD2IEC: the KERNAL
-loads BOOT and UB, KrillInstall fails. Checks the message text on the screen.
+loads BOOT and UB, KrillInstall fails. Checks the message text on the screen (candidate21 and
+later: the D64 has no KERNAL loader file KM, so it points to the D81).
 """
 import json
 import sys
@@ -34,7 +35,9 @@ with v:
     v.resume_until(lab['Kit_tm_exit'], 20)
     keyboard_snapshot.set_keys(v, out, 'live', [])
     try:
-        v.resume_until(0x09ca, 240)         # the message loop; loading UB over the bus takes a while
+        fb = cold.W/'kernal/fallback.labels'    # candidate21 and later: the loop moved
+        halt = int(next(l for l in fb.read_text().splitlines() if 'Halt' in l).split('$')[1], 16) if fb.exists() else 0x09ca
+        v.resume_until(halt, 240)           # the message loop; loading UB over the bus takes a while
         rep['message_loop'] = True
     except Exception as e:                  # noqa: BLE001
         rep['message_loop'] = repr(e)
@@ -42,7 +45,7 @@ with v:
     screen = bytes(v.memory(0x400, 0x7e7))
 rows = [''.join(chr(c+64) if 1 <= c <= 26 else chr(c) if 32 <= c < 64 else ' ' for c in screen[i:i+40]).rstrip() for i in range(0, 1000, 40)]
 rep['screen'] = [r for r in rows if r]
-rep['pass'] = rep['message_loop'] is True and any('SD2IEC CANNOT RUN' in r for r in rows) and any('NEEDS A 1541' in r for r in rows)
+rep['pass'] = rep['message_loop'] is True and any('USE THE D81 IMAGE' in r for r in rows) and any('NEEDS A 1541' in r for r in rows)
 (out/'report.json').write_text(json.dumps(rep, indent=1)+'\n')
 print(json.dumps(rep))
 sys.exit(0 if rep['pass'] else 1)

@@ -5,6 +5,7 @@ MENUKEYS are pressed in the trainer menu ("-" = none); LEVEL 1-5 is the difficul
 Leaves race.vsf / race.bin at the first pass of the race loop.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -17,7 +18,7 @@ W = ROOT/('build/universal-d64-'+__import__('os').environ.get('GPC_BUILD','c15')
 
 def boot(r, menukeys, manifest, report):
     v, lab = r.v, manifest['menu_labels']
-    v.autostart(r.disk)
+    v.autostart(r.start)
     v.resume_until(lab['Kit_tm_frame'], 120)
     for _ in range(30):
         v.resume_until(lab['Kit_tm_frame'], 20)
@@ -93,7 +94,8 @@ def to_race(r, level, manifest, report, loop, practice=False):
         return b == bytes.fromhex('a900859f') or (b[0] == 0x20 and b[3] == 0xea)
 
     names, pc = [], None
-    for i in range(120):            # half a second of host time each: loading takes longer on a busy computer
+    rounds = 480 if os.environ.get('GPC_KERNAL') == 'true' else 120    # the real 1581 via the KERNAL is slow
+    for i in range(rounds):         # half a second of host time each: loading takes longer on a busy computer
         got, pc = r.loads(.5, (loop,))
         names += got
         if pc:

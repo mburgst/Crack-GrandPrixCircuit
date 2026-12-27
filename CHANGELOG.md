@@ -3,6 +3,35 @@
 Newest first. Older disks are in the Git history; the full release notes of
 candidate06 to candidate12 are in `README-candidate*.txt`.
 
+## candidate21 (2026-12-26): plays on SD2IEC with the D81
+
+- On a drive that cannot run Krill's drive code (SD2IEC and similar) the boot now loads
+  a KERNAL loader `KM` from the D81 over Krill's resident (`src/loader/kernal-shim.asm`,
+  same entry points, 612 bytes). It loads unpacked copies of the game files (D81 only,
+  named like the file with bit 7 set in the second byte: Krill hashes only two name
+  bytes, so an appended letter made the native 1581 path pick the wrong file; the build
+  now checks all D81 names for that) and saves the best laps and championships with `@0:`
+  through the KERNAL's own routines, reached through the load/save vectors as they were
+  at boot, so JiffyDOS and similar are used as they are. Everything the KERNAL touches is
+  saved and restored around each call, and IRQ, NMI and STOP are caught.
+- The game keeps data at $02a1, which the KERNAL's LISTEN/TALK/UNTALK read as RS232
+  status and wait on forever while bits 0-1 are set. The score sector buffer is
+  $0200-$02ff, so a championship table with such a byte hung the save. $02a1 stays 0
+  during each call; the STOP hook, which the KERNAL calls once per byte, moves a byte
+  loaded there aside and puts it back only while a save sends it.
+- The D64 is full; on such drives it now says to use the D81
+  (`src/loader/kernal-fallback-boot.asm`). With a 1541, 1571, 1581, Ultimate or Pi1541
+  nothing changes: Krill installs and the KERNAL loader is never loaded.
+- Menu title "ULTIMATE CANDIDATE 21".
+- Tests: `GPC_KERNAL=trap|fs|true` (`tests/kernal_env.py`) for `tests/universal_d64.py`
+  and the race tests; new `tests/trainer/kernal_play.py`. `true` is VICE's exact 1581
+  with a copy of the D81 whose boot skips the Krill install, so the KERNAL loader runs
+  against the real drive ROM. PAL and NTSC passed: all game files byte-exact in all
+  variants with and without trainers, two races in a row, championship save identical to
+  the fast loader's (also on the exact 1581). VICE's simplified bus-level file system
+  device (`fs`) flips a rare single bit in loads inside the game, never against the exact
+  1581; one NTSC race run failed on it.
+
 ## candidate20 (2026-12-26): message on drives without Krill support
 
 - Krill's loader needs a drive that runs its drive code (1541, 1571, 1581, Ultimate,

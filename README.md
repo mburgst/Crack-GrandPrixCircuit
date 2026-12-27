@@ -1,4 +1,4 @@
-# Grand Prix Circuit Ultimate (C64 crack, candidate20)
+# Grand Prix Circuit Ultimate (C64 crack, candidate21)
 
 A from-scratch crack of **Grand Prix Circuit** (Accolade, 1988) for the Commodore 64.
 Both the original PAL and NTSC versions are rebuilt from preservation captures and put
@@ -15,8 +15,10 @@ crack, patch, trainer or asset was used.
 - **Best lap tables are saved on the disk** only after races without trainers or the
   original's hidden developer keys, and can be cleared from the menu. Championship saves
   work as in the original.
-- **1541 and 1581**: the same game on a D64 and a D81. It needs a drive that runs Krill's
-  drive code (1541, 1571, 1581, Ultimate, Pi1541); on an SD2IEC the boot says so.
+- **1541, 1581 and SD2IEC**: the same game on a D64 and a D81. Drives that run Krill's
+  drive code (1541, 1571, 1581, Ultimate, Pi1541) use the fast loader. On a drive that
+  cannot, such as an SD2IEC, the D81 loads and saves through the KERNAL instead (also
+  with JiffyDOS); the full D64 then says to use the D81.
 - **Six-page instructions** in the menu: race types, levels, cars, controls, pit stop,
   keys, saving, trainers.
 - On PAL the intro music can play at the original PAL or the NTSC tempo.
@@ -26,9 +28,9 @@ crack, patch, trainer or asset was used.
 
 | File in `dist/` | Content |
 |------|---------|
-| `GrandPrixCircuit-Krill-Dali-Universal-candidate20.d64` | 1541, PAL and NTSC |
-| `GrandPrixCircuit-Krill-Dali-Universal-candidate20.d81` | 1581, PAL and NTSC, same files |
-| `GrandPrixCircuit-candidate20-SHA256SUMS.txt` | Checksums |
+| `GrandPrixCircuit-Krill-Dali-Universal-candidate21.d64` | 1541, PAL and NTSC |
+| `GrandPrixCircuit-Krill-Dali-Universal-candidate21.d81` | 1581 and SD2IEC, PAL and NTSC, same files plus the KERNAL loader |
+| `GrandPrixCircuit-candidate21-SHA256SUMS.txt` | Checksums |
 
 `LOAD"*",8,1` and `RUN`, joystick in port 2. Use a writable copy so best laps and
 championships can be saved.
@@ -85,12 +87,20 @@ instruction pages, every game file loaded byte-exact through the game's own load
 all three variants, races with every trainer and key, joystick cross-talk, game keys,
 championship save, a second race after the first. A whole race by autopilot checks that
 the best lap table is written only without trainers, that the developer keys lock it
-too and that key C empties exactly the table files. `tests/trainer/sd2iec_message.py`
-boots from VICE's bus-level file system device (an SD2IEC stand-in) and checks the
-message. A second drive on the bus and booting from drive 9 were checked in VICE too.
+too and that key C empties exactly the table files. Without Krill (`GPC_KERNAL=trap`:
+VICE's virtual drive with the D81; `GPC_KERNAL=fs`: VICE's bus-level file system device,
+an SD2IEC stand-in on which the KERNAL's own serial code runs; `GPC_KERNAL=true`: VICE's
+exact 1581 with a copy of the D81 whose boot skips Krill) every game file loads
+byte-exact in all three variants, with and without trainers, and
+`tests/trainer/kernal_play.py` plays two races in a row and saves a championship that
+matches the fast loader's file. The bus-level file system device flips a rare bit in
+loads inside the game; the exact 1581 never does, so that is taken as the stand-in's
+limit. `tests/trainer/sd2iec_message.py` checks the D64's
+message on the SD2IEC stand-in. A second drive on the bus and booting from drive 9 were
+checked in VICE too.
 Not tested: real hardware.
 
-Run: `set GPC_BUILD=c20` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
+Run: `set GPC_BUILD=c21` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
 then `race`, `loader` and `scores` (one group per call). `GPC_DRIVE=1581` with
 `GPC_EVIDENCE=-1581` runs the tests on the D81; `tests/trainer/drive_1581.py` plays two
 races in a row on it.
@@ -101,7 +111,7 @@ A checklist for tests on real hardware (in German): [HARDWARE-TESTS.md](HARDWARE
 
 ```bat
 Build.cmd
-python tools/build_universal_d64.py --trainer --revision 20 --out-root build/universal-d64-c20 --dist-root build/universal-d64-c20/dist
+python tools/build_universal_d64.py --trainer --revision 21 --out-root build/universal-d64-c21 --dist-root build/universal-d64-c21/dist
 ```
 
 `Build.cmd` (`tools/rebuild.py`) regenerates the original extraction, native decoder

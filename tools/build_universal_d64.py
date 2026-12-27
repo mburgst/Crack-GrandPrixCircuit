@@ -247,20 +247,27 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     boot[at(0x0900):at(0x0904)] = bytes([0x4c, SETUP & 255, SETUP >> 8, 0xea])
     assert not any(boot[at(PART_A):at(0x0900)])
     # Krill's loader needs a 1541/1571/1581 or a drive that runs its code (Ultimate, Pi1541).
-    # On SD2IEC and similar devices KrillInstall fails; the base boot then only showed a
-    # red border. Show a message instead, in the unused bytes between the boot and the
-    # installer (the file does not grow).
+    # On SD2IEC and similar devices KrillInstall fails. The unused bytes between the boot
+    # and the installer then load the KERNAL loader KM (D81 only, see kernal_files) over
+    # Krill's resident and carry on; without KM (the D64) they show which drive and image
+    # to use (src/loader/kernal-fallback-boot.asm; the file does not grow).
     fail_at, msg_at = 0x09a5, 0x09b0
     assert boot[at(fail_at):at(fail_at+9)] == bytes.fromhex('78a9028d20d04ca509')
-    text = (b'\x93\x0d THIS GAME NEEDS A 1541, 1571 OR 1581\x0d'
-            b' DRIVE OR ONE THAT RUNS DRIVE CODE\x0d (ULTIMATE, PI1541 AND SIMILAR).\x0d\x0d'
-            b' SD2IEC CANNOT RUN ITS FAST LOADER.\x0d\x00')
-    code = bytes.fromhex('20ccff' 'a93785 01'.replace(' ', '') + 'a91b8d11d0' 'a200') \
-        + bytes([0xbd, (msg_at+29) & 255, (msg_at+29) >> 8]) + bytes.fromhex('f006' '20d2ff' 'e8' 'd0f5' '58') \
-        + bytes([0x4c, (msg_at+26) & 255, (msg_at+26) >> 8])
-    assert len(code) == 29
-    assert not any(boot[at(msg_at):at(msg_at)+len(code)+len(text)]) and msg_at+len(code)+len(text) <= 0x1000
-    boot[at(msg_at):at(msg_at)+len(code)+len(text)] = code+text
+    assert boot[at(0x0930):at(0x0936)] == bytes.fromhex('200010b07078')    # jsr install, bcs, sei
+    assert boot[at(0x09ae):at(0x09b0)] == bytes([0, 8])                       # ClockFlag, BootDevice
+    kwork = out/'kernal'
+    kwork.mkdir(exist_ok=True)
+    for name in ('kernal-fallback-boot.asm', 'kernal-shim.asm'):
+        shutil.copyfile(ROOT/'src/loader'/name, kwork/name)
+    run([ACME, '-f', 'plain', '-o', 'fallback.bin', '-l', 'fallback.labels', 'kernal-fallback-boot.asm'], kwork)
+    run([ACME, '-f', 'cbm', '-o', 'KM.prg', '-l', 'KM.labels', 'kernal-shim.asm'], kwork)
+    fallback = (kwork/'fallback.bin').read_bytes()
+    km_labels = labels(kwork/'KM.labels')
+    assert (km_labels['LoadRaw'], km_labels['SaveEntry'], km_labels['LoadCompd']) == \
+        (symbols['loadraw'], 0x0503, symbols['loadcompd'])
+    assert km_labels['ShimEnd'] <= VARS
+    assert not any(boot[at(msg_at):at(msg_at)+len(fallback)]) and msg_at+len(fallback) <= 0x1000
+    boot[at(msg_at):at(msg_at)+len(fallback)] = fallback
     boot[at(fail_at):at(fail_at)+3] = bytes([0x4c, msg_at & 255, msg_at >> 8])
     variant_vars = {'PB': (PX_BUFFER, 0, 0), 'PX': (PX_BUFFER, 0, PX_CAP),
                     'NB': (NB_BUFFER, NB_OVH, 0)}
@@ -381,11 +388,63 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     if trainer:     # the same files for a 1581 (candidate19 and later)
         import d64_to_d81
         d81 = disk.with_suffix('.d81')
-        d64_to_d81.main(disk, d81)
+        extra = kernal_files(source, base, alt_by_name, chunk_groups, kwork/'KM.prg')
+        d64_to_d81.main(disk, d81, extra)
+        # Krill hashes only the first two name bytes: every D81 name must stay unique there,
+        # or the native 1581 path finds a KERNAL copy instead of the packed file.
+        audit_filename_hashes(list(disk_files(d81)))
+        report['kernal_files'] = [{'name_hex': n.hex(), 'bytes': len(d), 'sha256': SHA(d)} for n, d in extra]
         report.update(d81=d81.relative_to(ROOT).as_posix(), d81_sha256=SHA(d81.read_bytes()))
     (out/'manifest.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps({k: report[k] for k in ('disk', 'disk_sha256', 'files', 'blocks_used', 'blocks_free')}, indent=2))
     return report
+
+
+SAVE_ENTRY = 0x6393          # Krill's save in the score plugin SP (score.lbl: save = ScoreEnd)
+
+
+def kname(name):
+    """The KERNAL copy's name, as the shim makes it: second byte | $80."""
+    assert len(name) == 2 and name[1] < 0x80, name
+    return bytes([name[0], name[1] | 0x80])
+
+
+def kernal_files(source, base, alt_by_name, chunk_groups, km_path):
+    """Files for the KERNAL loader (D81 only): KM, and for every file that Krill
+    loads packed an unpacked copy whose second name byte has bit 7 set (the PAL
+    files and the NTSC alternate copies; Krill hashes two name bytes, so a third
+    byte would collide). In SP's copy Krill's save jumps to the KERNAL save at
+    $0503. Patch chunks, trainer and score files are raw already and stay shared."""
+    extra = [(b'KM', km_path.read_bytes())]
+
+    def sp_kernal(data):
+        assert data[:2] == bytes([0, 0x60])
+        call = 0x6095-0x6000+2
+        assert data[call:call+8] == bytes.fromhex('a276a0612093638d'), 'SP: ldx/ldy params, jsr save'
+        data = bytearray(data)
+        data[SAVE_ENTRY-0x6000+2:SAVE_ENTRY-0x6000+5] = bytes([0x4c, 0x03, 0x05])
+        return bytes(data)
+    for row in base['pal']['resources']:
+        name = row['name']
+        _, data = source('pal', name)
+        assert data[0] | data[1] << 8 == row['load'] and row['load']+len(data)-2 == row['end'], name
+        if name == 'SP':
+            data = sp_kernal(data)
+            # The NTSC chunk must turn the KERNAL copy of the PAL SP into the KERNAL
+            # copy of the NTSC SP exactly as it does for the original files.
+            ntsc_sp = sp_kernal((C12/'release/universal/score-ntsc.prg').read_bytes())
+            chains = chunk_groups['SP']
+            assert len(chains) == 1
+            chunks = [Path(p).read_bytes()[2:] for _, p in chains[0]]
+            U.run_case(data[2:], row['load'], ntsc_sp[2:], ntsc_sp[0] | ntsc_sp[1] << 8, chunks,
+                       NB_BUFFER, NB_OVH, 0)
+        extra.append((kname(name.encode()), data))
+    for name, (alt, _) in alt_by_name.items():
+        row = next(r for r in base['ntsc']['resources'] if r['name'] == name)
+        _, data = source('ntsc', name)
+        assert data[0] | data[1] << 8 == row['load'] and row['load']+len(data)-2 == row['end'], name
+        extra.append((kname(alt), data))
+    return extra
 
 
 SECTORS = [21]*17+[19]*7+[18]*6+[17]*5

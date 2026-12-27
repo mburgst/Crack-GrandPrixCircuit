@@ -12,7 +12,7 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 
 def files(path):
     raw=path.read_bytes()
-    if path.suffix.lower()=='.d81':
+    if path.suffix.lower()=='.d81' or len(raw)==819200:
         assert len(raw)==819200
         sectors={(t,s):raw[((t-1)*40+s)*256:((t-1)*40+s+1)*256]
                  for t in range(1,81) for s in range(40)}

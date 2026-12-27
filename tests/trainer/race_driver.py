@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
 from hidden_vice import HiddenViceBinary      # noqa: E402
 import keyboard_snapshot                       # noqa: E402
+sys.path.insert(0, str(ROOT/'tests'))
+import kernal_env                              # noqa: E402
 
 keyboard_snapshot.KEYS.update({'CTRL': (7, 2), '=': (6, 5), '/': (6, 7)})
 EXE = Path(r'C:\C64\Tools\GTK3VICE-3.10-win64\bin\x64sc.exe')
@@ -32,9 +34,12 @@ class Race:
             disk = disk.with_suffix('.d81')
         shutil.copyfile(disk, self.disk)
         self.snapshot = snapshot
-        self.v = HiddenViceBinary(EXE, self.folder/'vice.log', machine=region, sid_model=0,
-                                  extra_cli=['-speed', '0', '-drive8type', DRIVE, '-drive8truedrive',
-                                             '+autostart-handle-tde', '-8', str(self.disk)])
+        cli = ['-speed', '0', '-drive8type', DRIVE, '-drive8truedrive', '+autostart-handle-tde', '-8', str(self.disk)]
+        self.start = self.disk
+        kernal = kernal_env.setup(self.disk, self.folder)    # GPC_KERNAL=trap/fs: no Krill, KERNAL loader
+        if kernal:
+            cli, self.start, self.medium = kernal
+        self.v = HiddenViceBinary(EXE, self.folder/'vice.log', machine=region, sid_model=0, extra_cli=cli)
 
     def __enter__(self):
         self.v.__enter__()

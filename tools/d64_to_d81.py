@@ -2,6 +2,8 @@
 
 usage: d64_to_d81.py IN.d64 OUT.d81
 
+main() can append extra PRG files (name bytes, data) after the copied ones.
+
 The directory entries are copied byte for byte (names with bit 7 set, as the
 universal disk's alternate copies have, stay as they are); only the start
 track/sector changes. Files are written one after the other from track 1 on,
@@ -33,7 +35,7 @@ def read_chain(img, t, s, offset):
     return out
 
 
-def main(src, dst):
+def main(src, dst, extra=()):
     d64 = Path(src).read_bytes()
     entries = [e for sec in read_chain(d64, 18, 1, d64_offset) for e in (sec[i:i + 32] for i in range(0, 256, 32))
                if e[2] & 7]
@@ -62,6 +64,26 @@ def main(src, dst):
             d81[d81_offset(t, s):d81_offset(t, s) + 256] = out
         ne = bytearray(e)
         ne[3], ne[4] = blocks[0]
+        ne[30], ne[31] = len(data) & 255, len(data) >> 8
+        new_entries.append(ne)
+    for name, payload in extra:
+        assert 1 <= len(name) <= 16 and payload
+        data = [payload[i:i + 254] for i in range(0, len(payload), 254)]
+        blocks = free[:len(data)]
+        del free[:len(data)]
+        used += blocks
+        for n, (part, (t, s)) in enumerate(zip(data, blocks)):
+            out = bytearray(256)
+            out[2:2 + len(part)] = part
+            if n + 1 < len(blocks):
+                out[0], out[1] = blocks[n + 1]
+            else:
+                out[0], out[1] = 0, len(part) + 1
+            d81[d81_offset(t, s):d81_offset(t, s) + 256] = out
+        ne = bytearray(32)
+        ne[2] = 0x82
+        ne[3], ne[4] = blocks[0]
+        ne[5:21] = name.ljust(16, b'\xa0')
         ne[30], ne[31] = len(data) & 255, len(data) >> 8
         new_entries.append(ne)
     dir_sectors = [(40, s) for s in range(3, 3 + (len(new_entries) + 7) // 8)]
