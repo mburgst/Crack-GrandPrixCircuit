@@ -3,6 +3,25 @@
 Newest first. Older disks are in the Git history; the full release notes of
 candidate06 to candidate12 are in `README-candidate*.txt`.
 
+## candidate22 (2026-12-28): write-protected disk on a 1581
+
+- Saving a championship or a best lap on a write-protected disk in a 1581 left the drive
+  in a broken state, and the next load hung the game. Two faults in Krill r194's 1581
+  saver (only on its error exits): the write-protect exit skipped the swap back to the
+  drive ROM's zeropage, so the ROM later ran with the loader's values in its job table;
+  and the status byte was sent through $1b, which the loader's motor-off path reads as
+  the track for its cache refill. `tools/build_score.py --fix-1581-writeprot` changes both
+  in the loader source (`jsr swapzp81` on that exit, send through BLOCKSIZE instead) and
+  rebuilds the score plugin SP; nothing else on the disk changes. SP grows by six bytes,
+  its end address in the file tables follows. The 1541 and the KERNAL loader were not
+  affected.
+- Menu title "ULTIMATE CANDIDATE 22".
+- Tests: `tests/trainer/kernal_play.py` saves also on the native loader (`GPC_DRIVE=1581`,
+  or `GPC_D64=1` for the 1541), with `GPC_READONLY=1` on a write-protected disk (no file
+  may change and the game must load the next race), and with `GPC_CONTINUE=1` a normal
+  save is followed by the next race. Passed: write-protected and writable, 1541, 1581
+  and KERNAL loader, PAL and NTSC, plus the boot, race, loader and scores groups.
+
 ## candidate21 (2026-12-26): plays on SD2IEC with the D81
 
 - On a drive that cannot run Krill's drive code (SD2IEC and similar) the boot now loads

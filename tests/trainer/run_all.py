@@ -43,7 +43,7 @@ def run(job):
         summary = __import__('pathlib').Path(job[job.index('--out')+1])/'summary.json'
         last = summary.is_file() and summary.stat().st_mtime >= t0 - 2 and json.loads(summary.read_text()).get('status') == 'pass'
         if not last:
-            last = 'FAIL summary %s' % (summary.is_file() and (round(summary.stat().st_mtime - t0), json.loads(summary.read_text()).get('status')))
+            last = 'FAIL summary %s' % ((summary.is_file() and (round(summary.stat().st_mtime - t0), json.loads(summary.read_text()).get('status'))),)
     else:
         last = text.splitlines()[-1:]
     failed = p.returncode or 'FAIL' in str(last) or '"pass": false' in str(last) or ('universal' in job[0] and last is not True)

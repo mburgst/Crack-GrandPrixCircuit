@@ -20,19 +20,21 @@ from seed_natural_save import replace_existing
 SHA = lambda b: hashlib.sha256(b).hexdigest()
 STANDINGS = 'ead0da311bd1e3e41b178a86900f34dff873d7d5f1e9a910aa9778793a43db97'     # candidate13's save
 region, part = sys.argv[1:3]
-assert kernal_env.MODE in ('trap', 'fs', 'true'), 'set GPC_KERNAL'
+assert kernal_env.MODE in ('', 'trap', 'fs', 'true')
 W = cold_race.W
 manifest = json.loads((W/'manifest.json').read_text())
 out = Path(sys.argv[3]) if len(sys.argv) > 3 else ROOT/'analysis/kernal'/(kernal_env.MODE+'-'+region+'-'+part)
 out.mkdir(parents=True, exist_ok=True)
-disk = next(W.glob('dist/*.d81'))
-rep = {'region': region, 'part': part, 'mode': kernal_env.MODE, 'd81_sha256': SHA(disk.read_bytes())}
-assert rep['d81_sha256'] == manifest['d81_sha256']
+D64 = bool(os.environ.get('GPC_D64'))                # native 1541 test of the D64
+disk = next(W.glob('dist/*.d64' if D64 else 'dist/*.d81'))
+rep = {'region': region, 'part': part, 'mode': kernal_env.MODE, 'disk_sha256': SHA(disk.read_bytes())}
+assert rep['disk_sha256'] == manifest['disk_sha256' if D64 else 'd81_sha256']
 SLOT = b'HH' if region == 'pal' else b'\xc8H'
-start = out/'start.d81'
+READONLY = bool(os.environ.get('GPC_READONLY'))
+start = out/('start.d64' if D64 else 'start.d81')
 raw = bytearray(disk.read_bytes())
 if part == 'save':     # the NTSC slot holds the initial standings: start from an empty slot
-    replace_existing(raw, {SLOT}, {SLOT: files(disk)[SLOT[:1]+b'I']}, d81=True)
+    replace_existing(raw, {SLOT}, {SLOT: files(disk)[SLOT[:1]+b'I']}, d81=not D64)
 start.write_bytes(raw)
 before = files(start)
 
@@ -40,7 +42,7 @@ before = files(start)
 def now_files(r):
     if kernal_env.MODE == 'fs':
         return kernal_env.fs_files(r.medium)
-    got = files(r.medium)
+    got = files(getattr(r, 'medium', r.disk))
     if kernal_env.MODE == 'true':
         got[b'UB'] = before[b'UB']                  # the copy's boot skips the Krill install on purpose
     return got
@@ -69,10 +71,20 @@ with Race(region, out, start) as r:
         key('saved', 5000000, 'SPACE')
         r.loads(20)
         r.shot('after-save')
+        if READONLY or os.environ.get('GPC_CONTINUE'):  # the game must go on and load after the failed save
+            r.run(int(os.environ.get('GPC_WAIT', '0')))
+            r.keys('SPACE'); r.run(50000); r.keys()     # "continue" is selected after a save
+            names, _ = r.loads(20)
+            rep['loads_after_save'] = names
+            r.shot('continued')
         after = now_files(r)
         rep['changed'] = {n.hex(): SHA(after[n]) for n in before if before[n] != after.get(n)}
         rep['missing'] = [n.hex() for n in before if n not in after]
-        rep['pass'] = rep['changed'] == {SLOT.hex(): STANDINGS} and not rep['missing']
+        if READONLY:
+            rep['pass'] = not rep['changed'] and not rep['missing'] and bool(rep['loads_after_save'])
+        else:
+            rep['pass'] = rep['changed'] == {SLOT.hex(): STANDINGS} and not rep['missing'] \
+                and rep.get('loads_after_save', True) != []
     else:
         S = manifest['trainer'][region]['symbols']
         cold_race.boot(r, 'T5', manifest, rep)
@@ -113,7 +125,7 @@ with Race(region, out, start) as r:
         rep['changed'] = [n.hex() for n in before if before[n] != after.get(n)]
         rep['pass'] = rep['race_loop'] and rep['install_ran_again'] and rep['second_race_loop'] and \
             rep['options'] & 0x80 and not rep['changed'] and rep['page1_code_intact']
-    rep['pass'] = bool(rep['pass'] and rep['km_loaded'])
+    rep['pass'] = bool(rep['pass'] and (rep['km_loaded'] or not kernal_env.MODE))
 (out/'report.json').write_text(json.dumps(rep, indent=1)+'\n')
 print(json.dumps(rep))
 sys.exit(0 if rep['pass'] else 1)

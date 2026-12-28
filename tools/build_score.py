@@ -76,7 +76,7 @@ def execute(args,cwd,logs):
     (cwd/'commands.log').write_text('\n'.join(logs))
     if p.returncode: raise RuntimeError(logs[-1])
 
-def build(backend=None,out=None,base=0x4000,backup=0x5000,zp=0xa0,fix1581cache=True,layout_report=None):
+def build(backend=None,out=None,base=0x4000,backup=0x5000,zp=0xa0,fix1581cache=True,layout_report=None,fix1581writeprot=False):
     assert 0<=base<backup and backup+0x800<=0x10000, 'Invalid transient workspace range'
     backend=Path(backend or ROOT/'build/loader/game-native-profile').resolve()
     out=Path(out or ROOT/'build/score').resolve()
@@ -145,6 +145,29 @@ zpbuffer = returnrun + returnend - return'''
         code=code.replace(before,after)
         edits.append({'symbol':'1581-save-restore-controller-IRQ-on-early-error','before':before,'after':after,
                       'reason':'Write-protected/file-missing exits have not called the ROM controller after initwdog81. Restore its saved IRQ vector before dcodinit81 records sysirqvbuf; otherwise the next disk read enters loader uninstall.'})
+    if fix1581writeprot:     # candidate22
+        before='''            lda #WRITE_PROTECT
+            and CIA_PRB
+            beq writeprot
+
+dosave:'''
+        after='''            lda #WRITE_PROTECT
+            and CIA_PRB
+            bne dosave
+            jsr swapzp81; back to the system zeropage, as findfile81 does on every other path
+            jmp writeprot
+
+dosave:'''
+        assert code.count(before)==1
+        code=code.replace(before,after)
+        edits.append({'symbol':'1581-save-write-protect-zeropage-swap','before':before,'after':after,
+                      'reason':'The saver swaps to the loader zeropage on entry; findfile81 swaps back before every other exit. The write-protect exit skipped it, so after the loader returned the drive ROM ran with the loader zeropage (job codes and job track/sector table) and every later load hung.'})
+        before='SENDVALUE         = $1b'
+        after='SENDVALUE         = BLOCKSIZE; not $1b, the ROM job track of buffer 8'
+        assert code.count(before)==1
+        code=code.replace(before,after)
+        edits.append({'symbol':'1581-save-status-send-register','before':before,'after':after,
+                      'reason':'DRIVESENDBYTE leaves its register 0. $1b is the job track of buffer 8 that the loader reads when its motor-off path refills the track cache; on the error exits no write sets it again. BLOCKSIZE is set only after the send.'})
     (out/'save-configured.s').write_text(code)
     common=[CC/'ca65.exe','--cpu','6502X','-g','-t','c64','-D','PLATFORM=64',
             '-I',src,'-I',backend/'work/shared','-I',backend/'work/loader/include','-D','EXTCONFIGPATH','-I',backend]
@@ -236,9 +259,11 @@ if __name__=='__main__':
                    help='Start of the 2048-byte drive-code backup workspace.')
     p.add_argument('--layout-report',type=Path,
                    help='Write explicit TI/P4/P8/P9 resource range exclusions (not a lifecycle proof).')
+    p.add_argument('--fix-1581-writeprot',action='store_true',
+                   help='candidate22: 1581 write-protect exit zeropage swap and status send register.')
     p.add_argument('--fix-1581-cache',action=argparse.BooleanOptionalAction,default=True,
                    help='Apply qualified 1581 cache and error-recovery fixes (default enabled; --no-fix-1581-cache is legacy research only).')
     a=p.parse_args()
     report=build(a.backend,a.out,base=a.base,backup=a.backup,
-                 fix1581cache=a.fix_1581_cache,layout_report=a.layout_report)
+                 fix1581cache=a.fix_1581_cache,layout_report=a.layout_report,fix1581writeprot=a.fix_1581_writeprot)
     print(json.dumps({k:v for k,v in report.items() if k not in ['symbols','regional_score_files']},indent=2))

@@ -16,6 +16,7 @@ of the files, so that parts can run side by side.
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -35,7 +36,7 @@ STUB = 0xbf00
 TITLE_ENTRY = 0x150b
 
 
-def expected_files(variant):
+def expected_files(variant, revision=0):
     base = {r: json.loads((C12/'base'/r/'manifest.json').read_text()) for r in ('pal', 'ntsc')}
     region = 'ntsc' if variant == 'NB' else 'pal'
     out = {}
@@ -44,6 +45,9 @@ def expected_files(variant):
         out[row['name']] = data
     if variant == 'NB':
         out['SP'] = (C12/'release/universal/score-ntsc.prg').read_bytes()
+    if revision >= 22:      # candidate22 rebuilt SP (1581 write-protect fix)
+        import build_universal_d64
+        out['SP'] = build_universal_d64.sp_save_fix(out['SP'])
     if variant == 'PX':
         out['TI'] = (C12/'music-speed/TI.prg').read_bytes()
         out['CM'] = (C12/'music-speed/CM-ntsc-intro.prg').read_bytes()
@@ -108,7 +112,7 @@ def main():
         shutil.copyfile(a.disk, work)
         machine = 'ntsc' if variant == 'NB' else 'pal'
         report = {'variant': variant, 'machine': machine, 'loads': [], 'status': 'running'}
-        expected = expected_files(variant)
+        expected = expected_files(variant, int(re.search(r'candidate(\d+)', a.disk.name)[1]))
         cli = ['-speed', '0', '-drive8type', '1581' if a.disk.suffix == '.d81' else '1541', '-drive8truedrive',
                '+autostart-handle-tde', '-8', str(work)]
         start = work

@@ -1,4 +1,4 @@
-# Grand Prix Circuit Ultimate (C64 crack, candidate21)
+# Grand Prix Circuit Ultimate (C64 crack, candidate22)
 
 A from-scratch crack of **Grand Prix Circuit** (Accolade, 1988) for the Commodore 64.
 Both the original PAL and NTSC versions are rebuilt from preservation captures and put
@@ -28,9 +28,9 @@ crack, patch, trainer or asset was used.
 
 | File in `dist/` | Content |
 |------|---------|
-| `GrandPrixCircuit-Krill-Dali-Universal-candidate21.d64` | 1541, PAL and NTSC |
-| `GrandPrixCircuit-Krill-Dali-Universal-candidate21.d81` | 1581 and SD2IEC, PAL and NTSC, same files plus the KERNAL loader |
-| `GrandPrixCircuit-candidate21-SHA256SUMS.txt` | Checksums |
+| `GrandPrixCircuit-Krill-Dali-Universal-candidate22.d64` | 1541, PAL and NTSC |
+| `GrandPrixCircuit-Krill-Dali-Universal-candidate22.d81` | 1581 and SD2IEC, PAL and NTSC, same files plus the KERNAL loader |
+| `GrandPrixCircuit-candidate22-SHA256SUMS.txt` | Checksums |
 
 `LOAD"*",8,1` and `RUN`, joystick in port 2. Use a writable copy so best laps and
 championships can be saved.
@@ -100,7 +100,7 @@ message on the SD2IEC stand-in. A second drive on the bus and booting from drive
 checked in VICE too.
 Not tested: real hardware.
 
-Run: `set GPC_BUILD=c21` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
+Run: `set GPC_BUILD=c22` and `GPC_JOBS=4`, then `python tests/trainer/run_all.py boot`,
 then `race`, `loader` and `scores` (one group per call). `GPC_DRIVE=1581` with
 `GPC_EVIDENCE=-1581` runs the tests on the D81; `tests/trainer/drive_1581.py` plays two
 races in a row on it.
@@ -111,7 +111,8 @@ A checklist for tests on real hardware (in German): [HARDWARE-TESTS.md](HARDWARE
 
 ```bat
 Build.cmd
-python tools/build_universal_d64.py --trainer --revision 21 --out-root build/universal-d64-c21 --dist-root build/universal-d64-c21/dist
+python tools/build_score.py --backend build/loader/game-native-profile --fix-1581-cache --fix-1581-writeprot --out build/candidate22/score --base 0x6000 --backup 0x7000 --layout-report build/candidate22/score/layout.json
+python tools/build_universal_d64.py --trainer --revision 22 --out-root build/universal-d64-c22 --dist-root build/universal-d64-c22/dist
 ```
 
 `Build.cmd` (`tools/rebuild.py`) regenerates the original extraction, native decoder

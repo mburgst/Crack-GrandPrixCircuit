@@ -1,6 +1,6 @@
-# Grand Prix Circuit candidate21: Testliste für echte Hardware
+# Grand Prix Circuit candidate22: Testliste für echte Hardware
 
-Dateien: `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate21.d64` (1541) und `.d81` (1581 und SD2IEC).
+Dateien: `dist/GrandPrixCircuit-Krill-Dali-Universal-candidate22.d64` (1541) und `.d81` (1581 und SD2IEC).
 Eine Diskette für PAL und NTSC. Start: `LOAD"*",8,1` und `RUN`.
 
 ## Vor dem Test bitte notieren
@@ -42,6 +42,7 @@ nie das einzige Exemplar.
 ## 4. Sonderfälle
 
 - [ ] D81 auf einer echten 1581: Punkte 1 bis 3
+- [ ] Schreibgeschützte Diskette (1541 und 1581): Meisterschaft speichern, danach mit "continue" weiter: das nächste Rennen lädt (bis candidate21 hing hier die 1581)
 - [ ] Pi1541 oder Ultimate: Laden und Speichern
 - [ ] SD2IEC mit der D81: Punkte 1 bis 3 (lädt langsamer, über die normalen KERNAL-Routinen; mit JiffyDOS bitte angeben)
 - [ ] SD2IEC mit der D64: Statt des Spiels erscheint ein Hinweis, die D81 zu nehmen (so gewollt, die D64 ist voll)

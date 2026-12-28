@@ -39,6 +39,8 @@ class Race:
         kernal = kernal_env.setup(self.disk, self.folder)    # GPC_KERNAL=trap/fs: no Krill, KERNAL loader
         if kernal:
             cli, self.start, self.medium = kernal
+        if __import__('os').environ.get('GPC_READONLY'):         # write-protected disk
+            cli = ['-attach8ro'] + cli
         self.v = HiddenViceBinary(EXE, self.folder/'vice.log', machine=region, sid_model=0, extra_cli=cli)
 
     def __enter__(self):

@@ -101,14 +101,35 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     assert adapter == base['ntsc']['adapter_symbols']
     packer = ROOT/loader['dali']['path']
 
+    fix_sp = int(revision) >= 22
+    sp_old_end = next(r for r in pal_rows if r['name'] == 'SP')['end']
+    if fix_sp:      # the rebuilt SP is longer: its metadata end follows (adapter sets $04/$05 from it)
+        for row in pal_rows+ntsc_rows:
+            if row['name'] == 'SP':
+                assert row['end'] == sp_old_end
+                row['end'] = 0x6000+len(C22_SCORE.read_bytes())-2
+
     def source(region, name):
         row = next(r for r in base[region]['resources'] if r['name'] == name)
         path = ROOT/row['actual_input_path']
         data = path.read_bytes()
         assert SHA(data) == row['actual_input_sha256']
+        if name == 'SP' and fix_sp:
+            data = sp_save_fix(data)
         return row, data
 
+    sp_packed = {}
+
     def packed(region, name):
+        if name == 'SP' and fix_sp:
+            if region not in sp_packed:
+                raw = source('pal', 'SP')[1] if region == 'pal' else ntsc_sp_source
+                folder = out/'sp-fix'
+                folder.mkdir(exist_ok=True)
+                (folder/('SP-'+region+'.prg')).write_bytes(raw)
+                run([packer, '-o', 'SP-'+region+'.dali.prg', 'SP-'+region+'.prg'], folder)
+                sp_packed[region] = (folder/('SP-'+region+'.dali.prg')).read_bytes()
+            return sp_packed[region]
         data = (C12/'base'/region/(name+'.dali.prg')).read_bytes()
         row = next(r for r in base[region]['resources'] if r['name'] == name)
         assert SHA(data) == row['sha256']
@@ -116,6 +137,8 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
 
     # Targets that differ from the regional base inputs
     ntsc_sp_source = (C12/'release/universal/score-ntsc.prg').read_bytes()
+    if fix_sp:
+        ntsc_sp_source = sp_save_fix(ntsc_sp_source)
     px_targets = {'TI': (C12/'music-speed/TI.prg').read_bytes(),
                   'CM': (C12/'music-speed/CM-ntsc-intro.prg').read_bytes()}
     speed = json.loads((C12/'release/build-report.json').read_text())
@@ -309,13 +332,21 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     ntsc_meta = bytearray()
     for row in ntsc_rows:
         ntsc_meta += row['name'].encode()+row['load'].to_bytes(2, 'little')+row['end'].to_bytes(2, 'little')
+    if fix_sp:
+        i = at(TEMPLATE+0x480)+6*names.index('SP')
+        assert boot[i:i+6] == b'SP'+(0x6000).to_bytes(2, 'little')+sp_old_end.to_bytes(2, 'little')
+        boot[i+4:i+6] = next(r for r in pal_rows if r['name'] == 'SP')['end'].to_bytes(2, 'little')
     pal_meta = boot[at(TEMPLATE+0x480):at(TEMPLATE+0x480)+252]
     expected_pal = bytearray()
     for row in pal_rows:
         expected_pal += row['name'].encode()+row['load'].to_bytes(2, 'little')+row['end'].to_bytes(2, 'little')
     assert bytes(pal_meta) == bytes(expected_pal)
     nb_boot = Path(C12/'base/ntsc/boot.prg').read_bytes()
-    assert nb_boot[at(TEMPLATE+0x480):at(TEMPLATE+0x480)+252] == bytes(ntsc_meta)
+    old_meta = bytearray(ntsc_meta)
+    if fix_sp:
+        i = 6*ntsc_names.index('SP')
+        old_meta[i+4:i+6] = sp_old_end.to_bytes(2, 'little')
+    assert nb_boot[at(TEMPLATE+0x480):at(TEMPLATE+0x480)+252] == bytes(old_meta)
     setup_src = setup_asm(menu_labels['BootstrapName'], tables, variant_vars, parts, ntsc_meta,
                           runtime_template=lambda a: TEMPLATE+a-0x300,
                           hook=hook, options=menu_labels.get('TrainerOpts'))
@@ -338,7 +369,11 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     for name in order:
         chains = chunk_groups.get(name, [])
         group = [chain[0] for chain in chains]
-        group.append((name.encode(), C12/'base/pal'/(name+'.dali.prg')))
+        if name == 'SP' and fix_sp:
+            packed('pal', 'SP')
+            group.append((name.encode(), out/'sp-fix/SP-pal.dali.prg'))
+        else:
+            group.append((name.encode(), C12/'base/pal'/(name+'.dali.prg')))
         assert sum(1 for chain in chains if len(chain) > 1) <= 1, ('load-next needs one tail per file', name)
         for chain in chains:
             group += chain[1:]          # loaded with Krill load-next: must follow directly
@@ -388,7 +423,7 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
     if trainer:     # the same files for a 1581 (candidate19 and later)
         import d64_to_d81
         d81 = disk.with_suffix('.d81')
-        extra = kernal_files(source, base, alt_by_name, chunk_groups, kwork/'KM.prg')
+        extra = kernal_files(source, base, alt_by_name, chunk_groups, kwork/'KM.prg', fix_sp)
         d64_to_d81.main(disk, d81, extra)
         # Krill hashes only the first two name bytes: every D81 name must stay unique there,
         # or the native 1581 path finds a KERNAL copy instead of the packed file.
@@ -401,6 +436,25 @@ def main(out_root=None, dist_root=None, revision='13', dir_interleave=2, interle
 
 
 SAVE_ENTRY = 0x6393          # Krill's save in the score plugin SP (score.lbl: save = ScoreEnd)
+SCORE_NAME = 0x615e          # score.lbl ScoreName: the NTSC SP has $c8 there instead of $48
+C22_SCORE = ROOT/'build/candidate22/score/score.prg'
+
+
+def sp_save_fix(data):
+    """candidate22: SP rebuilt by tools/build_score.py --fix-1581-writeprot (two fixes to
+    Krill r194's 1581 saver, see CHANGELOG). Takes candidate12's PAL or NTSC SP and returns
+    the rebuilt one for the same region; nothing else in SP changes."""
+    old = (C12/'score/score.prg').read_bytes()
+    new = bytearray(C22_SCORE.read_bytes())
+    at = SCORE_NAME-0x6000+2
+    assert old[:2] == new[:2] == bytes([0, 0x60]) and old[at] == new[at] == 0x48
+    assert old[:0x39e] == new[:0x39e], 'SP: the rebuild changes only the 1581 saver and after'
+    if data != old:
+        ntsc = bytearray(old)
+        ntsc[at] = 0xc8
+        assert data == bytes(ntsc), 'SP: neither the PAL nor the NTSC candidate12 SP'
+        new[at] = 0xc8
+    return bytes(new)
 
 
 def kname(name):
@@ -409,7 +463,7 @@ def kname(name):
     return bytes([name[0], name[1] | 0x80])
 
 
-def kernal_files(source, base, alt_by_name, chunk_groups, km_path):
+def kernal_files(source, base, alt_by_name, chunk_groups, km_path, fix_sp=False):
     """Files for the KERNAL loader (D81 only): KM, and for every file that Krill
     loads packed an unpacked copy whose second name byte has bit 7 set (the PAL
     files and the NTSC alternate copies; Krill hashes two name bytes, so a third
@@ -432,7 +486,10 @@ def kernal_files(source, base, alt_by_name, chunk_groups, km_path):
             data = sp_kernal(data)
             # The NTSC chunk must turn the KERNAL copy of the PAL SP into the KERNAL
             # copy of the NTSC SP exactly as it does for the original files.
-            ntsc_sp = sp_kernal((C12/'release/universal/score-ntsc.prg').read_bytes())
+            ntsc_sp = (C12/'release/universal/score-ntsc.prg').read_bytes()
+            if fix_sp:                       # candidate22 save fix, as source() applied it
+                ntsc_sp = sp_save_fix(ntsc_sp)
+            ntsc_sp = sp_kernal(ntsc_sp)
             chains = chunk_groups['SP']
             assert len(chains) == 1
             chunks = [Path(p).read_bytes()[2:] for _, p in chains[0]]
