@@ -1,5 +1,9 @@
 # Grand Prix Circuit Ultimate (C64 crack, candidate22)
 
+![Platform](https://img.shields.io/badge/Commodore_64-PAL_%2F_NTSC-5547a3)
+
+[Project page](https://mburgst.github.io/projects/crack-grandprixcircuit/) · [All projects](https://mburgst.github.io/)
+
 A from-scratch crack of **Grand Prix Circuit** (Accolade, 1988) for the Commodore 64.
 Both the original PAL and NTSC versions are rebuilt from preservation captures and put
 on one disk. The hidden directory, drive upload and format checks are replaced by
@@ -148,3 +152,8 @@ in `original/SOURCE_PROVENANCE.json`.
 - Assemblers: KickAssembler, ACME, cc65. Third-party tools keep their own licenses under `third_party/`.
 
 Our own code (crack, loader glue, trainers, menu, guide, fixes, build and test tools) is under the MIT license, see [LICENSE](LICENSE). It does not cover the original game, its graphics, music and data, or the third-party tools, which keep their own rights. This is a preservation and hobby project.
+
+## Related projects
+
+- [TrainerMenuKit](https://github.com/mburgst/TrainerMenuKit) — Build a joystick-driven menu.
+- [Adidas Championship Tie Break](https://github.com/mburgst/Crack-TieBreak) — Read how the single-file edition handles PAL and NTSC timing, the built-in guide and saves across drive numbers.
